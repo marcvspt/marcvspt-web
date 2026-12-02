@@ -38,9 +38,6 @@ export const TEXTS_GENERAL = {
         }
     },
     "resources": {
-        "cyberEvents": {
-            "name": "CyberEvents MX"
-        },
         "cyberThreat": {
             "name": "CyberThreat AI (CTAI)"
         },
@@ -120,7 +117,6 @@ export const TEXTS_GENERAL = {
     "header": {
         "menu": "Menú de navegación",
         "adventsec": "AdventSec",
-        "cyberEvents": "CyberEvents MX",
         "support": "Apóyame",
         "buyMeACoffee": "Buy Me a Coffee",
         "githubSponsors": "GitHub Sponsors"
