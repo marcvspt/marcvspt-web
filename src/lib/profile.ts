@@ -15,8 +15,9 @@ export const SKILLS: Skill[] = [
     { id: 'powershell', name: TEXTS_GENERAL.skills.powershell.name, percentage: 5 },
 ];
 
-export const PROFESSIONAL_EXPERIENCE: ProfessionalExperience = {
-    gobierno: { ...TEXTS_GENERAL.experience.gobierno },
-    rooms31: { ...TEXTS_GENERAL.experience.rooms31, href: 'https://31rooms.com/' },
-    conexionesTI: { ...TEXTS_GENERAL.experience.conexionesTI, href: 'https://www.conexionesti.com/' },
-};
+export const PROFESSIONAL_EXPERIENCE: ProfessionalExperience = [
+    TEXTS_GENERAL.experience.gobierno,
+    TEXTS_GENERAL.experience.coordinacion,
+    { ...TEXTS_GENERAL.experience.rooms31, href: 'https://31rooms.com/' },
+    { ...TEXTS_GENERAL.experience.conexionesTI, href: 'https://www.conexionesti.com/' },
+];

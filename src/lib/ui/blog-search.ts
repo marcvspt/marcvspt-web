@@ -109,7 +109,7 @@ function initializeSearch() {
     list.addEventListener('click', () => { state.view = 'list'; updateView(); }, { signal });
     updateFilters();
     updateView();
-    render({ reorder: true });
+    render({ reorder: true, announce: true });
 }
 
 document.addEventListener('astro:page-load', initializeSearch);

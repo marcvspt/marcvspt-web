@@ -15,6 +15,8 @@ export interface Props {
   article?: {
     headline: string;
     image: string;
+    imageAlt?: string;
+    category: string;
     publishedAt: Date;
     updatedAt?: Date;
   };
@@ -36,6 +38,8 @@ const articleData = article && {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: article.headline,
+  articleSection: article.category,
+  url: canonicalURL,
   description,
   image: [imageURL],
   mainEntityOfPage: canonicalURL,
@@ -67,6 +71,16 @@ const articleJson = articleData && JSON.stringify(articleData).replace(/</g, "\\
     <meta property="og:title" content={article?.headline ?? pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={imageURL} />
+    {article?.imageAlt && <meta property="og:image:alt" content={article.imageAlt} />}
+    <meta name="twitter:card" content={article ? "summary_large_image" : "summary"} />
+    {article && (
+      <>
+        <meta name="author" content={SITE_DATA.name} />
+        <meta property="article:section" content={article.category} />
+        <meta property="article:published_time" content={article.publishedAt.toISOString()} />
+        {article.updatedAt && <meta property="article:modified_time" content={article.updatedAt.toISOString()} />}
+      </>
+    )}
     <meta property="og:site_name" content={SITE_DATA.name} />
     <meta property="og:locale" content={SITE_LOCALE.openGraph} />
     {articleJson && <script is:inline type="application/ld+json" set:html={articleJson}></script>}

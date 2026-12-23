@@ -12,4 +12,4 @@ export interface ProfessionalExperienceItem {
     href?: string;
 }
 
-export type ProfessionalExperience = Record<'gobierno' | 'rooms31' | 'conexionesTI', ProfessionalExperienceItem>;
+export type ProfessionalExperience = readonly ProfessionalExperienceItem[];

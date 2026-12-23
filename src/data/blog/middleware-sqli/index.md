@@ -1,20 +1,19 @@
 ---
-title: 'MiddleWare para ataques SQL injection'
-description: '¿Qué es un MiddleWare? Crea un MiddleWare para ataques SQL injection a través de WebSocket, gRPC y HTTP usando Python'
+title: 'Middleware para ataques de inyección SQL'
+description: 'El artículo explica qué es un middleware y describe su uso con WebSocket, gRPC y HTTP en pruebas de inyección SQL con Python.'
 publishedAt: '2023-05-24'
 readTimeMinutes: 14
 category: 'Pentest'
 tags: [SQLi, HTTP, WebSocet, gRPC, Python3, pip3]
-image: '/img/blog/tools/middleware/middleware.webp'
-thumbnail: '/img/blog/tools/middleware/middleware-512.webp'
+image: './middleware.webp'
 featured: true
 ---
 
-## ¿Qué es un MiddleWare?s
+## ¿Qué es un middleware?
 
-En el contexto de la informática y el desarrollo de software, se refiere a un conjunto de software o programas que actúan como intermediarios entre distintas aplicaciones, sistemas operativsos o componentes de software. Su objetivo principal es facilitar la comunicación y la interoperabilidad entre estos diferentes sistemas o componentes.
+En informática y desarrollo de software, el middleware es un conjunto de programas que actúan como intermediarios entre distintas aplicaciones, sistemas operativos o componentes de software. Su objetivo principal es facilitar la comunicación y la interoperabilidad entre ellos.
 
-Los **MiddleWare** se sitúan entre el software de nivel inferior (como el sistema operativo) y el software de nivel superior (como las aplicaciones). Proporcionan una capa de abstracción y servicios comunes que permiten a las aplicaciones comunicarse y compartir datos de manera más eficiente y coherente.
+El **middleware** se sitúa entre el software de nivel inferior (como el sistema operativo) y el de nivel superior (como las aplicaciones). Proporciona una capa de abstracción y servicios comunes que permiten a las aplicaciones comunicarse y compartir datos de manera más eficiente y coherente.
 
 ### Usos
 
@@ -22,19 +21,19 @@ Los **MiddleWare** se sitúan entre el software de nivel inferior (como el siste
 * **Transacciones:** gestiona y coordina transacciones en aplicaciones distribuidas, asegurando la integridad y la consistencia de los datos.
 * **Acceso a datos:** proporciona una capa de abstracción para acceder a fuentes de datos, como bases de datos o sistemas de archivos.
 * **Aplicaciones web:** facilita el desarrollo de aplicaciones web al proporcionar servicios comunes, como el enrutamiento de solicitudes, la gestión de sesiones y la seguridad.
-* **Orientado a servicios (SOA):** permite la integración de sistemas empresariales al proporcionar servicios reutilizables y estandarizados.
+* **Arquitectura orientada a servicios (SOA):** permite la integración de sistemas empresariales al proporcionar servicios reutilizables y estandarizados.
 
 ## WebSocket
 
-### ¿Qué es un WebSocket?
+### ¿Qué es WebSocket?
 
 Es un protocolo de comunicación bidireccional y en tiempo real que se ejecuta sobre una única conexión **TCP**. A diferencia del protocolo **HTTP** tradicional, que sigue un modelo de solicitud-respuesta, WebSocket permite una comunicación más interactiva y persistente entre un cliente y un servidor.
 
-Una de las ventajas clave de WebSocket es su baja latencia. A diferencia de las solicitudes y respuestas HTTP tradicionales, donde cada solicitud requiere el establecimiento de una nueva conexión, WebSocket establece una conexión única y mantiene un canal de comunicación persistente. Esto permite una comunicación más rápida y eficiente al evitar la sobrecarga de establecer y cerrar conexiones repetidamente.
+Una de las ventajas de WebSocket es su baja latencia. El protocolo mantiene abierto un canal de comunicación persistente, lo que evita el costo de establecer y cerrar conexiones repetidamente.
 
-### Script middleware (WebSocket)
+### Script de middleware para WebSocket
 
-Este es el script crea una conexión por **WebSocket** para enviar un **id** como data al servidor. Contiene argumentos para facilitar la conexión y evitar poner dentro del código las configuraciones, en este caso, la **IP** del servidor donde se ejecuta el WebSocket. **RECUERDA**, debes modificar el script de acuerdo a tus necesidades ya que en la data enviada el parametro puede cambiar ya sea con diferente nombre o tener más parametros. Debes tener instalado `pip3 install websocket-client`.
+Este script crea una conexión **WebSocket** para enviar un **id** al servidor. Los argumentos permiten especificar la **IP** del servidor sin incluirla en el código. El nombre y el número de parámetros pueden variar según la aplicación. La dependencia del script se instala con `pip3 install websocket-client`.
 
 ```python
 from http.server import SimpleHTTPRequestHandler
@@ -113,17 +112,17 @@ Es un sistema de comunicación de alto rendimiento y de código abierto desarrol
 
 gRPC se basa en el protocolo de llamada a procedimientos remotos (RPC), que es un enfoque para la comunicación entre aplicaciones donde un programa puede invocar un procedimiento en otro programa, incluso si se ejecutan en diferentes sistemas y están escritos en diferentes lenguajes de programación.
 
-gRPC también se beneficia del uso de HTTP/2 como protocolo de transporte subyacente. HTTP/2 es una versión mejorada del protocolo HTTP que ofrece características como la multiplexación de flujo, compresión de cabeceras y soporte para transmisión bidireccional, lo que contribuye a mejorar el rendimiento de las comunicaciones.
+gRPC también utiliza HTTP/2 como protocolo de transporte. Esta versión de HTTP ofrece funciones como la multiplexación de flujos, la compresión de cabeceras y la transmisión bidireccional, lo que contribuye a mejorar el rendimiento de las comunicaciones.
 
-### Archivo proto
+### Archivo .proto
 
-Son archivos de definición utilizados en **gRPC** para describir la estructura de los mensajes y los servicios que se intercambian entre el cliente y el servidor. Estos archivos están escritos en un lenguaje llamado **Protocol Buffers (protobuf)**.
+Los archivos de definición `.proto` describen la estructura de los mensajes y los servicios de **gRPC**. Se escriben en el lenguaje de definición de **Protocol Buffers (protobuf)**.
 
 Además de los mensajes, en el archivo `.proto` también se definen los servicios. Los servicios representan un conjunto de métodos que el cliente puede llamar en el servidor. Cada método tiene un nombre y un conjunto de parámetros de entrada y salida, que también se definen utilizando los tipos de mensajes definidos previamente.
 
 Una vez que se ha definido el archivo `.proto`, se utiliza una herramienta de compilación de Protocol Buffers para generar el código fuente en el lenguaje de programación deseado. Este código generado proporciona clases y métodos que facilitan la serialización y deserialización de los mensajes, así como la comunicación con el servidor a través de **gRPC**.
 
-Este es el ejemplo del archivo `.proto` utilizado para desarrollar el **MiddleWare**, es recomendable llamarlo igual que tu aplicación.
+Este es el archivo `.proto` utilizado para desarrollar el **middleware**. Se recomienda que tenga el mismo nombre que la aplicación.
 
 ```cs
 syntax = "proto3";
@@ -142,17 +141,17 @@ message InfoResponse {
 
 ```
 
-Puedes crear los archivos necesarios para interactuar con la aplicación **gRPC** desde **Python 3** creando las "librerias" acorde a este servicio a partir del archivo `.proto`.
+A partir del archivo `.proto` se generan las bibliotecas necesarias para interactuar con la aplicación **gRPC** desde **Python 3**.
 
 ```bash
 python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. mygrpcapp.proto
 ```
 
-### Script middleware (gRPC)
+### Script de middleware para gRPC
 
-Este es el script crea una conexión por **gRPC** para enviar un **id** como data al servidor usando la configuración de los métodos creada a partir del archivo `.proto`. Contiene argumentos para facilitar la conexión y evitar poner dentro del código las configuraciones, en este caso, la **IP** del servidor donde se ejecuta el WebSocket. **RECUERDA**, debes modificar el script de acuerdo a tus necesidades ya que en la data enviada el parametro puede cambiar ya sea con diferente nombre o tener más parametros.
+Este script establece una conexión **gRPC** para enviar un **id** al servidor mediante los métodos definidos en el archivo `.proto`. Los argumentos permiten especificar la **IP** del servidor sin incluirla en el código. El nombre y el número de parámetros pueden variar según la aplicación.
 
-Debes ejecutarlo en el mismo directorio donde creaste tus archivos `pb2` y tener instalado `pip3 install grpcio grpcio-tools`.
+El script se ejecuta en el mismo directorio en el que se crearon los archivos `pb2`. Sus dependencias se instalan con `pip3 install grpcio grpcio-tools`.
 
 ```python
 from http.server import SimpleHTTPRequestHandler
@@ -223,19 +222,19 @@ if __name__ == "__main__":
         pass
 ```
 
-## SQL injection
+## Inyección SQL
 
-Son una forma común de ataque informático que aprovecha las vulnerabilidades en las aplicaciones web o sistemas de bases de datos que no validan o filtran correctamente la entrada del usuario.
+La inyección SQL es una forma común de ataque informático que aprovecha vulnerabilidades en aplicaciones web o sistemas de bases de datos que no procesan correctamente los datos de entrada del usuario.
 
 Una inyección SQL ocurre cuando un atacante inserta **código SQL** malicioso en una consulta enviada a un sistema de bases de datos. Esto permite al atacante manipular o revelar información sensible almacenada en la base de datos, así como ejecutar acciones no autorizadas en el sistema.
 
-El vector de ataque suele ser la combinación datos de entrada del usuario no confiables o maliciosos con **código SQL** sin realizar la debida validación. Esto puede suceder en campos de formularios, parámetros de **URL** o cualquier otra entrada que se utilice para construir **consultas SQL**.
+El problema suele surgir cuando se combinan datos de entrada no confiables con **código SQL** sin la debida validación. Estos datos pueden proceder de campos de formularios, parámetros de **URL** o cualquier otra entrada que se utilice para construir **consultas SQL**.
 
-### Uso de middleware con SQLmap
+### Uso de middleware con sqlmap
 
-Existen servicios que se conectan a una **base de datos SQL** que no son **Web**, sin embargo, realizar las pruebas de seguridad de **inyección SQL** suele ser tedioso para algunos protocolos, ya que herramientas como `sqlmap` no soportan otros servicios que no sean **HTTP** y algunos derivados, por lo que usar los **MiddleWare** para este tipo de pruebas es recomendable.
+Algunos servicios que se conectan a una **base de datos SQL** utilizan protocolos distintos de **HTTP**. Esto puede complicar las pruebas de **inyección SQL** con herramientas como `sqlmap`. En estos casos, el **middleware** actúa como intermediario.
 
-En los caso vistos de **gRPC** y **WebSocket**, se ejecuta igual `sqlmap` en ambos, debemos tener el cuenta que los logs del script posiblemente muestren errores debido a los payloads enviados por la herramienta, sin embargo, es mejor siempre probarlo con `curl localhost:8181/?id=1` antes de empezar a atacar.
+En los ejemplos de **gRPC** y **WebSocket**, `sqlmap` se ejecuta de la misma forma. Los registros del script pueden mostrar errores debidos a los datos enviados por la herramienta. En ambos ejemplos se comprueba primero el funcionamiento del servicio con `curl localhost:8181/?id=1`.
 
 ```bash
 sqlmap -u "http://localhost:8181/?id=FUZZ" --batch --dump-all

@@ -1,71 +1,70 @@
 ---
-title: 'Certificado SSL autofirmado Apache2 y Nginx'
-description: 'Configura un certificado SSL autofirmado para Apache2 y Nginx. Aprende a configurar dominios y subdominios con un solo certificado'
+title: 'Certificado SSL autofirmado para Apache2 y Nginx'
+description: 'El artículo explica cómo configurar un certificado SSL autofirmado para proteger un dominio y sus subdominios en Apache2 y Nginx.'
 publishedAt: '2024-07-30'
 readTimeMinutes: 34
 category: 'Configuración'
 tags: [HTTP, HTTPS, SSL, TLS, Web, Debian, Apache, Nginx, Linux]
-image: '/img/blog/configs/certssl/certssl.webp'
-thumbnail: '/img/blog/configs/certssl/certssl-512.webp'
+image: './certssl.webp'
 featured: true
 ---
 
 ## ¿Qué es SSL?
 
-Capa de Sockets Seguros o Secure Sockets Layer (**SSL**), es un protocolo de seguridad que crea un enlace cifrado entre un servidor y un cliente. El **SSL** se usa para proteger la privacidad, la autenticación y la integridad de los datos que se transmiten por Internet. El **SSL** también se conoce como Seguridad de capa de transporte o Transport Layer Security (**TLS**), que es una versión actualizada y más segura del protocolo.
+**SSL** (Secure Sockets Layer) es un protocolo de seguridad que crea un enlace cifrado entre un servidor y un cliente. Se usa para proteger la privacidad y la integridad de los datos que se transmiten por Internet y para autenticar a las partes. Su sucesor es **TLS** (Transport Layer Security).
 
 ### ¿Cómo funciona?
 
-La apliación más común de este protocolo es en la comunicación Web entre un servidor y un cliente **HTTP** como un navegador, e.j: firefox, edge, chrome, etc.,:
+Una de las aplicaciones más comunes de este protocolo es la comunicación web entre un servidor y un cliente **HTTP**, como Firefox, Edge o Chrome. El proceso se resume en los siguientes pasos:
 
 1. Un navegador o servidor intenta conectarse a un sitio web (es decir, un servidor web) protegido mediante **certificados SSL**.
 2. El navegador o servidor solicita que el servidor web se identifique.
-3. En respuesta el servidor web envía al navegador o servidor una copia de su **certificado SSL**.
+3. En respuesta, el servidor web envía al cliente una copia de su **certificado SSL**.
 4. El navegador o servidor evalúa si el **certificado SSL** es confiable. En caso afirmativo, envía una señal al servidor web.
 5. A continuación, el servidor web devuelve un reconocimiento firmado digitalmente para iniciar una sesión cifrada mediante **SSL**.
 6. Los datos cifrados se comparten entre el navegador o servidor y el servidor web.
 
-Los sitios web que usan **SSL** tienen la sigla **HTTPS** en su **URL** en lugar de **HTTP**. Esto indica que la conexión es segura y que los datos están protegidos. También se muestra un ícono de candado en la barra de dirección **URL**.
+Las **URL** de los sitios web que usan **SSL** comienzan con **HTTPS** en lugar de **HTTP**. Esto indica que la conexión está cifrada. El navegador también puede mostrar un icono de candado en la barra de direcciones.
 
 ### Certificados SSL
 
 Un **certificado SSL** es un certificado digital que autentica la identidad de un servidor y habilita una conexión cifrada. El certificado contiene información sobre la identidad del servidor, el algoritmo de cifrado que usa y la autoridad que lo emitió.
 
-Para ver los detalles de un certificado **SSL**, puedes hacer clic en el símbolo de candado ubicado en la barra del navegador. Estos son algunos de los detalles que generalmente se incluyen en los certificados **SSL**:
+Para consultar los detalles de un certificado **SSL**, se puede hacer clic en el símbolo del candado de la barra de direcciones del navegador. Entre los datos que suelen incluir los certificados **SSL** se encuentran los siguientes:
 
 * El nombre de dominio asociado al certificado emitido
-* A qué persona, organización o dispositivo se emitió
-* Qué autoridad de certificación lo emitió
+* La persona, organización o dispositivo para el que se emitió
+* La autoridad de certificación que lo emitió
 * La firma digital de la autoridad de certificación
-* Subdominios asociados
-* Fecha de emisión del certificado
+* Los subdominios asociados
+* La fecha de emisión del certificado
 * La fecha de vencimiento del certificado
 * La clave pública (no se revela la clave privada)
 
 #### Tipos
 
-Existen diferentes tipos de certificados **SSL** con diferentes niveles de validación. Estos son los seis tipos principales:
+Los certificados **SSL** se clasifican según su nivel de validación y los dominios que cubren. Estos son los seis tipos principales:
 
 * Certificados de validación extendida (**EV SSL**): son los certificados **SSL** que ofrecen el mayor nivel de confianza y seguridad.
-* Certificados validados por la organización (**OV SSL**): son los certificados **SSL** que ofrecen un nivel intermedio de confianza y seguridad.
-* Certificados validados por el dominio (**DV SSL**): son los certificados **SSL** que ofrecen el nivel más básico de confianza y seguridad.
+* Certificados con validación de organización (**OV SSL**): ofrecen un nivel intermedio de validación.
+* Certificados con validación de dominio (**DV SSL**): ofrecen el nivel más básico de validación.
 * Certificados SSL **comodín**: son los certificados **SSL** que permiten proteger un dominio principal y todos sus subdominios con un solo certificado.
 * Certificados SSL de varios dominios (**MDC**): son los certificados **SSL** que permiten proteger varios dominios diferentes con un solo certificado.
 * Certificados de comunicaciones unificadas (**UCC**): son los certificados **SSL** que permiten proteger varios dominios y subdominios con un solo certificado.
 
-#### ¿Cómo obtengo un certificado?
+#### ¿Cómo se obtiene un certificado?
 
-Los certificados **SSL** se pueden obtener directamente de una Autoridad de Certificación o Certificate Authority (**CA**). Las CA emiten millones de certificados SSL cada año. Cumplen una función fundamental en el funcionamiento de Internet y en la manera en que se garantizan las interacciones transparentes y de confianza en línea.
+Los certificados **SSL** se pueden obtener directamente de una autoridad de certificación (Certificate Authority o **CA**). Estas entidades emiten millones de certificados SSL cada año y cumplen una función fundamental en la autenticación de los sitios web.
 
-El costo de un certificado SSL puede ir desde un certificado gratuito a uno que cuesta cientos de dólares, lo que dependerá del nivel de seguridad que requieras. Una vez que decidas el tipo de certificado que necesitas, puedes buscar emisores de certificados que ofrezcan certificados del nivel que necesitas.
+Un certificado SSL puede ser gratuito o costar cientos de dólares. Una vez definido el tipo de certificado que se necesita, se pueden comparar las opciones de los distintos emisores.
 
 Existen proyectos como [Let's Encrypt](https://letsencrypt.org/es/) que emiten certificados gratuitos. El objetivo de Let’s Encrypt y el protocolo ACME es hacer posible configurar un servidor HTTPS y permitir que este genere automáticamente un certificado válido para navegadores, sin ninguna intervención humana. Esto se logra ejecutando un agente de administración de certificados en el servidor web.
 
-Otro método son los [certificados autofirmados](https://www.entrust.com/es/resources/faq/what-is-a-self-signed-certificate), sin embargo, estos al ser emitidos por una persona, organización o entidad no oficial se reconocen como inseguros, por lo que los navegadores preguntarán siempre antes de acceder a los sitios con certificado autofirmados.
+Otra opción son los [certificados autofirmados](https://www.entrust.com/es/resources/faq/what-is-a-self-signed-certificate). Si el navegador no reconoce al emisor como una entidad de confianza, muestra una advertencia antes de acceder al sitio.
 
-## Certfificado autofirmado Apache2
+## Certificado autofirmado para Apache2
 
-Debemos configurar un dominio `.local` o con un `TLD`, no registrado, en el `/etc/hosts` para que apunte a la IP de nuestro servidor, para este ejemplo usaremos `example-domain.local` con subdominios `www.example-domain.local`, `db.example-domain.local` y `docker.example-domain.local`.
+En `/etc/hosts` se configura un dominio `.local` o uno con un dominio de nivel superior (`TLD`) no registrado para que apunte a la IP del servidor. En este ejemplo se usa `example-domain.local` con los subdominios `www.example-domain.local`, `db.example-domain.local` y `docker.example-domain.local`.
 
 ```conf
 127.0.0.1   localhost
@@ -79,22 +78,22 @@ ff02::2 ip6-allrouters
 192.168.100.86  example-domain.local www.example-domain.local db.example-domain.local
 ```
 
-Otra opción es agregar las entradas DNS en el router de nuestra para que el dominio y los subdominos apunten a la IP de nuestra máquina.
+Otra opción es agregar las entradas DNS en el router de la red para que el dominio y los subdominios apunten a la IP del servidor.
 
-Descargamos Apache2 y OpenSSL.
+Se descargan Apache2 y OpenSSL.
 
 ```bash
 sudo apt update
 sudo apt install openssl apache2
 ```
 
-Creamos los certificados.
+Se crean los certificados.
 
 ```bash
 sudo openssl req -x509 -nodes -days 730 -newkey rsa:2048 -keyout /etc/ssl/private/example-domain.local.key -out /etc/ssl/certs/example-domain.local.crt -subj "/CN=example-domain.local" -addext "subjectAltName = DNS:example-domain.local, DNS:www.example-domain.local, DNS:db.example.local"
 ```
 
-Configuramos los parámetros **SSL**.
+Se configuran los parámetros **SSL**.
 
 ```bash
 sudo nano /etc/apache2/conf-available/ssl-params.conf
@@ -119,7 +118,7 @@ SSLStaplingCache "shmcb:logs/stapling-cache(150000)"
 SSLSessionTickets Off
 ```
 
-Configuramos el servicio web **HTTPS** para usar nuestro dominio.
+Se configura el servicio web **HTTPS** para usar el dominio.
 
 ```bash
 sudo nano /etc/apache2/sites-available/default-ssl.conf
@@ -153,7 +152,7 @@ CONTENIDO
 </IfModule>
 ```
 
-Modificamos el archivo del host para redirigir tráfico hacia **HTTPS**.
+Se modifica el archivo de configuración del host para redirigir el tráfico a **HTTPS**.
 
 ```bash
 sudo nano /etc/apache2/sites-available/000-default.conf
@@ -173,7 +172,7 @@ CONTENIDO
 </VirtualHost>
 ```
 
-Habilitar módulos y la configuración SSL.
+Se habilitan los módulos y la configuración SSL.
 
 ```bash
 sudo a2enmod ssl
@@ -181,13 +180,13 @@ sudo a2enmod headers
 sudo a2enconf ssl-params
 ```
 
-Habilitar nuestro host SSL.
+Se habilita el host SSL.
 
 ```bash
 sudo a2ensite default-ssl
 ```
 
-Verificar configuración antes de reiniciar.
+Se verifica la configuración antes de reiniciar.
 
 ```bash
 sudo apache2ctl configtest
@@ -196,7 +195,7 @@ AH00558: apache2: Could not reliably determine the server's fully qualified doma
 Syntax OK
 ```
 
-Reinciamos el servidor.
+Se reinicia el servidor.
 
 ```bash
 sudo service apache2 restart
@@ -204,17 +203,17 @@ sudo systemctl restart apache2 #Mismo anterior
 ```
 
 Advertencia de certificado autofirmado.
-![Apache2 advertencia certssl autofirmado](/img/blog/configs/certssl/advertencia-certssl-apache2.webp)
+![Advertencia de certificado autofirmado en Apache2](./advertencia-certssl-apache2.webp)
 
 Página web con **SSL**.
-![Apache2 web con ssl](/img/blog/configs/certssl/webssl-apache2.webp)
+![Página web con SSL en Apache2](./webssl-apache2.webp)
 
 Redirección de la **IP**.
-![Apache2 redireccion ip a dominio ssl](/img/blog/configs/certssl/redireccion-ip-apache2.webp)
+![Redirección de la IP al dominio con SSL en Apache2](./redireccion-ip-apache2.webp)
 
-### Virtual Hosting
+### Alojamiento virtual
 
-Si queremos hacer virtual hosting podemos crear otro archivo de servicio web apache2.
+Para configurar otro host virtual, se puede crear un archivo de configuración adicional en Apache2.
 
 ```bash
 sudo nano /etc/apache2/sites-available/db.example-domain.local.conf
@@ -251,13 +250,13 @@ CONTENIDO
 </VirtualHost>
 ```
 
-Habilitar nuestro host virtual.
+Se habilita el host virtual.
 
 ```bash
 sudo a2ensite db.example-domain.local.conf
 ```
 
-Verificar configuración antes de reiniciar.
+Se verifica la configuración antes de reiniciar.
 
 ```bash
 sudo apache2ctl configtest
@@ -266,19 +265,19 @@ AH00558: apache2: Could not reliably determine the server's fully qualified doma
 Syntax OK
 ```
 
-Reinciamos el servidor.
+Se reinicia el servidor.
 
 ```bash
 sudo service apache2 restart
 sudo systemctl restart apache2 #Mismo anterior
 ```
 
-Ambos servicios coexistiendo en el mismo servidor.
-![Apache2 subdominio virtualhosting](/img/blog/configs/certssl/virtualhost-subdomain-apache2.webp)
+Ambos servicios coexisten en el mismo servidor.
+![Subdominio configurado como host virtual en Apache2](./virtualhost-subdomain-apache2.webp)
 
 ### Dominio principal canónico para SEO (Apache2)
 
-Configuramos el servicio web HTTPS para usar nuestro dominio.
+Se configura el servicio web HTTPS para usar el dominio.
 
 ```bash
 sudo nano /etc/apache2/sites-available/default-ssl.conf
@@ -316,13 +315,13 @@ CONTENIDO
 </IfModule>
 ```
 
-Debemos habilitar los rewrites con.
+Se habilita el módulo de reescritura con el siguiente comando:
 
 ```bash
 sudo a2enmod rewrite
 ```
 
-Modificamos el archivo del host para redirigir tráfico hacia HTTPS.
+Se modifica el archivo de configuración del host para redirigir el tráfico a HTTPS.
 
 ```bash
 sudo nano /etc/apache2/sites-available/000-default.conf
@@ -342,13 +341,13 @@ CONTENIDO
 </VirtualHost>
 ```
 
-Habilitar nuestro host SSL.
+Se habilita el host SSL.
 
 ```bash
 sudo a2ensite default-ssl
 ```
 
-Verificar configuración antes de reiniciar.
+Se verifica la configuración antes de reiniciar.
 
 ```bash
 sudo apache2ctl configtest
@@ -357,19 +356,19 @@ AH00558: apache2: Could not reliably determine the server's fully qualified doma
 Syntax OK
 ```
 
-Reinciamos el servidor.
+Se reinicia el servidor.
 
 ```bash
 sudo service apache2 restart
 sudo systemctl restart apache2 #Mismo anterior
 ```
 
-Redireccionamiento visto con las cabeceras de una petición hecha con `curl`.
-![Apache2 redireccion dominio raiz a www](/img/blog/configs/certssl/redireccion-www-apache2.webp)
+La redirección se aprecia en las cabeceras de la respuesta a una petición realizada con `curl`.
+![Redirección del dominio raíz a www en Apache2](./redireccion-www-apache2.webp)
 
-## Certfificado autofirmado Nginx
+## Certificado autofirmado para Nginx
 
-Debemos configurar un dominio `.local` o con un `TLD`, no registrado, en el `/etc/hosts` para que apunte a la IP de nuestro servidor, para este ejemplo usaremos `example-domain.local` con subdominios `www.example-domain.local`, `db.example-domain.local` y `docker.example-domain.local`.
+En `/etc/hosts` se configura un dominio `.local` o uno con un dominio de nivel superior (`TLD`) no registrado para que apunte a la IP del servidor. En este ejemplo se usa `example-domain.local` con los subdominios `www.example-domain.local`, `db.example-domain.local` y `docker.example-domain.local`.
 
 ```conf
 127.0.0.1   localhost
@@ -383,22 +382,22 @@ ff02::2 ip6-allrouters
 192.168.100.86  example-domain.local www.example-domain.local db.example-domain.local docker.example-domain.local
 ```
 
-Otra opción es agregar las entradas DNS en el router de nuestra para que el dominio y los subdominos apunten a la IP de nuestra máquina.
+Otra opción es agregar las entradas DNS en el router de la red para que el dominio y los subdominios apunten a la IP del servidor.
 
-Descargamos Nginx y OpenSSL.
+Se descargan Nginx y OpenSSL.
 
 ```bash
 sudo apt update
 sudo apt install openssl nginx
 ```
 
-Creamos los certificados.
+Se crean los certificados.
 
 ```bash
 sudo openssl req -x509 -nodes -days 730 -newkey rsa:2048 -keyout /etc/ssl/private/example-domain.local.key -out /etc/ssl/certs/example-domain.local.crt -subj "/CN=example-domain.local" -addext "subjectAltName = DNS:example-domain.local, DNS:www.example-domain.local, DNS:db.example.local, DNS:docker.example-domain.local"
 ```
 
-Configuramos los parámetros SSL.
+Se configuran los parámetros SSL.
 
 ```bash
 sudo nano /etc/nginx/snippets/example-domain.local.conf
@@ -427,7 +426,7 @@ add_header X-XSS-Protection "1; mode=block";
 ssl_ecdh_curve secp384r1;
 ```
 
-Configuramos el servicio web para usar HTTPS.
+Se configura el servicio web para usar HTTPS.
 
 ```bash
 sudo nano /etc/nginx/sites-available/default
@@ -458,7 +457,7 @@ server {
 }
 ```
 
-Verificar configuración antes de reiniciar.
+Se verifica la configuración antes de reiniciar.
 
 ```bash
 sudo nginx -t
@@ -467,7 +466,7 @@ nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
 nginx: configuration file /etc/nginx/nginx.conf test is successful
 ```
 
-Reiniciamos el servidor.
+Se reinicia el servidor.
 
 ```bash
 sudo service nginx restart
@@ -475,17 +474,17 @@ sudo systemctl restart nginx #Mismo anterior
 ```
 
 Advertencia de certificado autofirmado.
-![Nginx advertencia certssl autofirmado](/img/blog/configs/certssl/advertencia-certssl-nginx.webp)
+![Advertencia de certificado autofirmado en Nginx](./advertencia-certssl-nginx.webp)
 
 Página web con **SSL**.
-![Nginx web con ssl](/img/blog/configs/certssl/webssl-nginx.webp)
+![Página web con SSL en Nginx](./webssl-nginx.webp)
 
 Redirección de la **IP**.
-![Nginx redireccion ip a dominio ssl](/img/blog/configs/certssl/redireccion-ip-nginx.webp)
+![Redirección de la IP al dominio con SSL en Nginx](./redireccion-ip-nginx.webp)
 
-### VirtualHosting
+### Alojamiento virtual
 
-Si queremos hacer virtual hosting podemos crear otro archivo de servicio web nginx.
+Para configurar otro host virtual, se puede crear un archivo de configuración adicional en Nginx.
 
 ```bash
 sudo nano /etc/nginx/sites-available/db.example-domain.local
@@ -516,13 +515,13 @@ server {
 }
 ```
 
-Debemos crear un enlace simbolico de `sites-available` a `sites-enabled`.
+Se crea un enlace simbólico de `sites-available` a `sites-enabled`.
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/db.example-domain.local /etc/nginx/sites-enabled/db.example-domain.local
 ```
 
-Verificar configuración antes de reiniciar.
+Se verifica la configuración antes de reiniciar.
 
 ```bash
 sudo nginx -t
@@ -531,19 +530,19 @@ nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
 nginx: configuration file /etc/nginx/nginx.conf test is successful
 ```
 
-Reiniciamos el servidor.
+Se reinicia el servidor.
 
 ```bash
 sudo service nginx restart
 sudo systemctl restart nginx #Mismo anterior
 ```
 
-Ambos servicios coexistiendo en el mismo servidor.
-![Nginx subdominio virtualhosting](/img/blog/configs/certssl/virtualhost-subdomain-nginx.webp)
+Ambos servicios coexisten en el mismo servidor.
+![Subdominio configurado como host virtual en Nginx](./virtualhost-subdomain-nginx.webp)
 
-### Reverse Proxy
+### Proxy inverso
 
-Si queremos hacer un reverse proxy podemos crear otro archivo de servicio web nginx.
+Para configurar un proxy inverso, se puede crear un archivo de configuración adicional en Nginx.
 
 ```bash
 sudo nano /etc/nginx/sites-available/docker.example-domain.local
@@ -578,13 +577,13 @@ server {
 }
 ```
 
-Debemos crear un enlace simbolico de `sites-available` a `sites-enabled`.
+Se crea un enlace simbólico de `sites-available` a `sites-enabled`.
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/docker.example-domain.local /etc/nginx/sites-enabled/docker.example-domain.local
 ```
 
-Servicio web en DockVerificar configuración antes de reiniciar.
+Se verifica la configuración antes de reiniciar.
 
 ```bash
 sudo nginx -t
@@ -593,7 +592,7 @@ nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
 nginx: configuration file /etc/nginx/nginx.conf test is successful
 ```
 
-Reiniciamos el servidor.
+Se reinicia el servidor.
 
 ```bash
 sudo service nginx restart
@@ -601,14 +600,14 @@ sudo systemctl restart nginx #Mismo anterior
 ```
 
 Servicio web en **Docker**.
-![Servicio web flask python docker](/img/blog/configs/certssl/web-docker.webp)
+![Servicio web de Flask en un contenedor de Docker](./web-docker.webp)
 
 Servicio web en **Docker** a través de **Nginx**.
-![Web flask docker proxy Nginx](/img/blog/configs/certssl/revproxy-nginx.webp)
+![Servicio web de Flask en Docker a través de un proxy inverso de Nginx](./revproxy-nginx.webp)
 
-### Dominio principal canónico para SEO (nginx)
+### Dominio principal canónico para SEO (Nginx)
 
-Podemos usar la configuración de dominio canónico para mejorar el **SEO**.
+Se puede configurar un dominio canónico para mejorar el **SEO**.
 
 ```bash
 sudo nano /etc/nginx/sites-available/default
@@ -656,7 +655,7 @@ server {
 }
 ```
 
-Servicio web en DockVerificar configuración antes de reiniciar.
+Se verifica la configuración antes de reiniciar.
 
 ```bash
 sudo nginx -t
@@ -665,19 +664,19 @@ nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
 nginx: configuration file /etc/nginx/nginx.conf test is successful
 ```
 
-Reiniciamos el servidor.
+Se reinicia el servidor.
 
 ```bash
 sudo service nginx restart
 sudo systemctl restart nginx #Mismo anterior
 ```
 
-Redireccionamiento visto con las cabeceras de una petición hecha con `curl`.
-![Nginx redireccion dominio raiz a www](/img/blog/configs/certssl/redireccion-www-nginx.webp)
+La redirección se aprecia en las cabeceras de la respuesta a una petición realizada con `curl`.
+![Redirección del dominio raíz a www en Nginx](./redireccion-www-nginx.webp)
 
 ## Certificado oficial en un servidor con contenedores
 
-Tengo un repositorio de [GitHub](https://github.com/marcvspt/revproxy-docker) de sobre como desplegar un sistema multiweb con **Docker** y **SSL** usando **Certbot** todo sobre contenedores, desde el **Reverse Proxy**, los servicios web hasta el **Certbot**.
+Este repositorio de [GitHub](https://github.com/marcvspt/revproxy-docker) explica cómo desplegar varios sitios web con **Docker** y **SSL** mediante **Certbot**. El proxy inverso, los servicios web y **Certbot** se ejecutan en contenedores.
 
 ## Referencias
 

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Cada vez menos tiempo para corregir</title>
+  <desc id="desc">Plazo de Project Zero desde el reporte hasta la divulgación</desc>
+  <rect width="1200" height="630" fill="#0b1323"/>
+  <g font-family="Arial, sans-serif" fill="#f8fafc">
+    <text x="72" y="106" font-size="50" font-weight="bold">Cada vez menos tiempo para corregir</text>
+    <text x="74" y="162" font-size="30" fill="#bdcce0">Plazo de Project Zero desde el reporte hasta la divulgación</text>
+    <rect x="74" y="232" width="333" height="218" rx="18" fill="#123c42"/>
+    <g text-anchor="middle">
+      <text x="240" y="295" font-size="30">13 nov 2026</text>
+      <text x="240" y="385" font-size="58" font-weight="bold" fill="#5eead4">90 días</text>
+    </g>
+    <rect x="432" y="232" width="333" height="218" rx="18" fill="#193152"/>
+    <g text-anchor="middle">
+      <text x="598" y="295" font-size="30">2 feb 2027</text>
+      <text x="598" y="385" font-size="58" font-weight="bold" fill="#91b9fa">60 días</text>
+    </g>
+    <rect x="790" y="232" width="333" height="218" rx="18" fill="#193152"/>
+    <g text-anchor="middle">
+      <text x="956" y="295" font-size="30">3 ene 2028</text>
+      <text x="956" y="385" font-size="58" font-weight="bold" fill="#91b9fa">30 días</text>
+    </g>
+    <text x="74" y="554" font-size="25" fill="#bdcce0">Fuente · Google Project Zero · Calendario anunciado en noviembre de 2026</text>
+  </g>
+</svg>
