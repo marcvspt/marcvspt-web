@@ -9,23 +9,14 @@ const posts = allPosts.slice(0, 3);
 const featuredPosts = allPosts.slice(posts.length).filter((post) => post.featured).slice(0, 3);
 ---
 
-<section id="posts" class="py-12 md:py-16 bg-slate-800/50">
+<section id="posts" class="scroll-mt-16 py-10 md:py-12 bg-slate-800/50">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- Artículos Recientes -->
-    <div class="text-center mb-8">
-      <h2 class="text-4xl md:text-5xl font-bold mb-4">
-        <span
-          class="bg-linear-to-r from-blue-300 to-blue-400 bg-clip-text text-transparent"
-        >
-          {TEXTS_GENERAL.home.posts.recent}
-        </span>
-      </h2>
-      <p class="text-xl text-slate-400 max-w-2xl mx-auto">
-        {TEXTS_GENERAL.home.posts.description}
-      </p>
-    </div>
+    <h2 class="mb-6 text-2xl font-bold text-white sm:text-3xl">
+      {TEXTS_GENERAL.home.posts.recent}
+    </h2>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
+    <div data-view="grid" class="group/posts grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
       {
         posts.map((post) => (
           <PostCard post={post} />
@@ -37,15 +28,11 @@ const featuredPosts = allPosts.slice(posts.length).filter((post) => post.feature
     {
       featuredPosts.length > 0 && (
         <div>
-          <div class="text-center mb-8">
-            <h2 class="text-4xl md:text-5xl font-bold mb-4">
-              <span class="bg-linear-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
-                {TEXTS_GENERAL.home.posts.featured}
-              </span>
-            </h2>
-          </div>
+          <h2 class="mb-6 text-2xl font-bold text-white sm:text-3xl">
+            {TEXTS_GENERAL.home.posts.featured}
+          </h2>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+          <div class="group/posts grid grid-cols-1 gap-6 mb-12 md:data-[view=grid]:grid-cols-2 lg:data-[view=grid]:grid-cols-3" data-view={featuredPosts.length === 1 ? "list" : "grid"}>
             {featuredPosts.map((post) => (
               <PostCard post={post} variant="featured" />
             ))}

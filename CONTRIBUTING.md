@@ -14,13 +14,20 @@ Usa pnpm y conserva `pnpm-lock.yaml` y `pnpm-workspace.yaml` coherentes con las 
 
 Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los comandos del proyecto. El agente prepara los cambios e indica los comandos necesarios, según [AGENTS.md](AGENTS.md). Indica siempre qué comprobaste y qué quedó pendiente. El script `check` ejecuta los diagnósticos de Astro y TypeScript.
 
+## Contribuir al blog
+
+Consulta la [plantilla del README](README.md#crear-y-publicar-un-artículo) y el [esquema de la colección](src/content.config.ts).
+
+1. Crea `src/data/blog/<slug>/index.md` junto a sus imágenes. Usa minúsculas y guiones para las carpetas nuevas. Conserva los nombres existentes para mantener las URL.
+2. Completa `title`, `description`, `publishedAt`, `readTimeMinutes`, `category` e `image`. Usa fechas entre comillas (`YYYY-MM-DD`) y minutos enteros positivos. Al revisar un artículo, conserva `publishedAt` y usa `updatedAt` para indicar la actualización.
+3. Redacta en tercera persona o con construcciones impersonales con «se», también en títulos, descripciones, subtítulos, pasos y textos alternativos. Por ejemplo, «Se comprueba la conexión» o «El servidor responde». Conserva las citas literales, los comandos, el código y las salidas de consola.
+4. Empieza las secciones con `##`. El layout ya presenta el título y la descripción. En guías, explica cómo verificar el resultado. En análisis, enlaza las fuentes junto a las cifras y distingue los datos de las interpretaciones.
+5. Usa rutas relativas como `./portada.webp` para imágenes locales. Incluye `imageAlt` si la portada aporta información y omítelo si es decorativa. Reserva `thumbnail` para otra composición. No amplíes la lista histórica de imágenes para artículos nuevos.
+6. Mantén `draft: true` mientras el texto esté en preparación. Al omitirlo o usar `false`, el artículo entra en el siguiente build incluso con una fecha futura. Revisa este campo antes de abrir el pull request.
+
 ## Convenciones del proyecto
 
 - Mantén la generación estática de Astro y la compatibilidad con el adaptador Netlify configurado. El contenido se publica al generar y desplegar de nuevo el sitio.
-- Los artículos viven en `src/data/blog/` y su esquema está en `src/content.config.ts`. Usa nombres descriptivos en minúsculas y separados por guiones; el nombre determina la URL del artículo.
-- Cada artículo requiere `title`, `description`, `publishedAt`, `readTimeMinutes`, `category` e `image`. Usa fechas `YYYY-MM-DD` entre comillas y minutos como entero positivo (`readTimeMinutes: 5`). `updatedAt`, `tags`, `featured` y `thumbnail` son opcionales.
-- Usa `draft: true` mientras preparas el artículo. Los borradores quedan fuera de portada, catálogo, rutas, RSS y sitemap, y no tienen página de previsualización. Omitir `draft` publica el artículo; los archivos cuyo nombre empieza por `_` no entran en la colección.
-- Guarda las imágenes en `public/img/` y usa rutas públicas desde `/img/` en el frontmatter. Revisa portadas, enlaces y bloques de código al editar contenido técnico.
 - Reutiliza `src/lib/blog/content.ts` para seleccionar publicados y ordenar fechas; `src/lib/blog/presentation.ts` para construir URL y formatear fechas y lectura. Los tipos derivan de la colección en `src/lib/types/blog.ts`. El dominio se define en `site` de `astro.config.mjs`; evita duplicarlo en los datos del sitio.
 - Centraliza textos ajenos al Markdown en `TEXTS_GENERAL` de `src/lib/texts.ts`. Configuración e idioma en `src/lib/site.ts`, navegación en `src/lib/navigation.ts`, enlaces en `src/lib/links.ts` y perfil en `src/lib/profile.ts`. Los enlaces usan `id`, `label`, `href`, y los metadatos `title`, `description`. Usa alias con extensión real explícita, layouts y componentes compartidos, Tailwind CSS 4 y Typography para los artículos.
 - Conserva las interacciones durante la navegación con `ClientRouter`: inicializa los listeners de página en `astro:page-load` y límpialos antes del reemplazo.
@@ -28,7 +35,7 @@ Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los co
 ## Qué comprobar según el cambio
 
 - **Artículos:** revisa frontmatter, portada, Markdown, enlaces, fechas y aparición en portada y catálogo. Comprueba la exclusión de borradores y el comportamiento de destacados.
-- **Buscador y catálogo:** combina búsqueda, categorías, orden y vista de lista o cuadrícula; revisa el estado sin resultados y el regreso desde un artículo.
+- **Buscador y catálogo.** Combina búsqueda, categorías, orden y vista de lista o cuadrícula. Comprueba que el contador refleje los resultados filtrados, que se encuentren las etiquetas ocultas tras el indicador `+N` y que al volver desde un artículo se recuperen los filtros.
 - **Interfaz:** revisa inicio, página personal, catálogo y artículo en móvil y escritorio. Comprueba menú móvil, cierre con Escape y navegación por teclado.
 - **RSS y SEO:** tras el build, revisa `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`, sus XML referenciados, canónicas, Open Graph y JSON-LD de los artículos. Los borradores deben permanecer excluidos.
 

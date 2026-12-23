@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import netlify from '@astrojs/netlify';
 
 import sitemap from '@astrojs/sitemap';
+import legacyBlogImages from './legacy-blog-images.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -16,6 +17,6 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  adapter: netlify(),
-  integrations: [sitemap()]
+  adapter: netlify({ imageCDN: false }),
+  integrations: [sitemap(), legacyBlogImages]
 });

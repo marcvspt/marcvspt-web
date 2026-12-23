@@ -2,69 +2,22 @@
 import CardExperience from '@/components/CardExperience.astro';
 import type { ProfessionalExperienceItem } from '@/lib/types/profile.ts';
 
-interface Props extends ProfessionalExperienceItem {
-    side: "left" | "right";
-    delay: string;
-}
+type Props = ProfessionalExperienceItem;
 
-const { occupation, description, time, side, delay, company, href } =
-    Astro.props as Props;
-
-const isLeft = side === "left";
+const { time, ...role } = Astro.props;
 ---
 
-<div
-    class="relative flex items-center animate-slide-up"
-    style={`animation-delay: ${delay};`}
->
-    <!-- Punto central del timeline -->
-    <div
-        class="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-blue-500 rounded-full border-4 border-slate-900"
-    >
-    </div>
-    <!-- Contenido izquierdo -->
-    <div
-        class:list={[
-            "flex-1",
-            {
-                "text-right pr-8": !isLeft,
-                "pr-8": isLeft,
-            },
-        ]}
-    >
-        {
-            !isLeft && (
-                <CardExperience
-                    occupation={occupation}
-                    description={description}
-                    time={time}
-                    company={company}
-                    href={href}
-                />
-            )
-        }
-    </div>
-
-    <!-- Contenido derecho -->
-    <div
-        class:list={[
-            "flex-1",
-            {
-                "pr-8": !isLeft,
-                "pl-8": isLeft,
-            },
-        ]}
-    >
-        {
-            isLeft && (
-                <CardExperience
-                    occupation={occupation}
-                    description={description}
-                    time={time}
-                    company={company}
-                    href={href}
-                />
-            )
-        }
-    </div>
-</div>
+<li class="group relative pb-8 pl-7 last:pb-0 md:grid md:grid-cols-[11rem_1fr] md:gap-12 md:pl-0">
+    <span
+        aria-hidden="true"
+        class="absolute left-2 top-3 -bottom-3 w-px bg-slate-600 group-last:hidden md:left-50 md:top-8 md:-bottom-8"
+    ></span>
+    <span
+        aria-hidden="true"
+        class="absolute left-2 top-3 size-3 -translate-1/2 rounded-full bg-blue-400 ring-4 ring-slate-900 group-first:bg-cyan-300 group-first:ring-cyan-400/20 md:left-50 md:top-8"
+    ></span>
+    <p class="mb-2 text-sm font-semibold leading-6 text-blue-300 tabular-nums group-first:text-cyan-300 md:mt-5 md:text-right">
+        {time}
+    </p>
+    <CardExperience {...role} />
+</li>

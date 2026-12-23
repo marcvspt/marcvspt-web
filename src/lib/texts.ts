@@ -2,23 +2,32 @@
 // Las URL, identificadores y valores técnicos viven en site.ts, navigation.ts, links.ts y profile.ts.
 export const TEXTS_GENERAL = {
     "site": {
-        "pageTitle": (name: string, title: string) => `${name} | ${title}`,
+        "pageTitle": (name: string, title: string) => `${title} | ${name}`,
         "name": "Marcvs Pt",
-        "description": "Blog dedicado a compartir mi conocimiento en tecnología, redes y ciberseguridad a partir de mi experiencia laboral, laboratorios y proyectos personales como especialista en ciberseguridad.",
+        "description": "Comparto tutoriales de ciberseguridad, redes y Linux, análisis forense y notas de mis laboratorios y proyectos personales.",
         "skipToContent": "Saltar al contenido principal"
     },
     "pages": {
         "Home": {
-            "title": "Inicio"
+            "label": "Inicio",
+            "title": "Blog de ciberseguridad, redes y Linux"
         },
         "Blog": {
-            "title": "Blog",
-            "description": "Explora mis artículos y tutoriales sobre tecnología, ciberseguridad, redes y más."
+            "label": "Blog",
+            "title": "Artículos y laboratorios de ciberseguridad",
+            "description": "Busca guías de configuración, análisis forense y seguridad web. Filtra los artículos por categoría y ordénalos por fecha o tiempo de lectura."
         },
         "About": {
-            "title": "Sobre mí",
-            "description": "Ingeniero en Ciberseguridad con 3 años de experiencia realizando actividades de inteligencia de amenazas, respuesta ante incidentes, seguridad perimetral y pentesting."
+            "label": "Sobre mí",
+            "title": "Sobre mí y mi experiencia en ciberseguridad",
+            "description": "Soy Marco, especialista en ciberseguridad. Conoce mi trayectoria en redes, inteligencia de amenazas, respuesta a incidentes y pentesting web."
         }
+    },
+    "notFound": {
+        "code": "404",
+        "title": "Página no encontrada",
+        "description": "Es posible que el enlace haya cambiado o que la dirección esté mal escrita.",
+        "backHome": "Volver al inicio"
     },
     "social": {
         "linkedin": {
@@ -34,7 +43,7 @@ export const TEXTS_GENERAL = {
             "name": "X/Twitter"
         },
         "contact": {
-            "name": "Contactame"
+            "name": "Contáctame"
         }
     },
     "resources": {
@@ -85,22 +94,28 @@ export const TEXTS_GENERAL = {
     },
     "experience": {
         "gobierno": {
-            "occupation": "Líder de Ciberseguridad",
-            "description": "Administración de Firewalls de nueva generación. Configuración de VPN site-to-site y client-to-site. Monitoreo de sistemas EDR, XDR, SIEM, SEG y WAF. Investigación de eventos e incidentes de seguridad. Supervisión de proyectos de ciberseguridad e implementación de controles de seguridad.",
-            "time": "Noviembre 2023 - Presente",
-            "company": "Organización gubernamental"
+            "occupation": "Líder de ciberseguridad",
+            "description": "Dirijo proyectos de seguridad para redes, servidores y estaciones de trabajo. Coordino la respuesta a incidentes y planifico pruebas de penetración en redes y aplicaciones web.",
+            "time": "Ene 2026 – Actualidad",
+            "company": "Municipio de Mérida"
+        },
+        "coordinacion": {
+            "occupation": "Coordinador de ciberseguridad",
+            "description": "Administré firewalls y conexiones VPN. Analicé alertas de red y de equipos para investigar incidentes y aplicar medidas de remediación.",
+            "time": "Nov 2023 – Dic 2025",
+            "company": "Municipio de Mérida"
         },
         "rooms31": {
-            "occupation": "Practicante de Ciberseguridad",
-            "description": "Proyecto de grado de ingeniería: Pentest a servicios web en modalidad de caja gris. Pruebas de seguridad a dos APIs y dos interfaces web. Determinación de severidad de vulnerabilidades y su explotabilidad.",
-            "time": "Enero 2023 - Abril 2023",
+            "occupation": "Practicante de pentesting",
+            "description": "Evalué dos API y dos interfaces web en modalidad de caja gris. Clasifiqué las vulnerabilidades con CVSS y documenté pruebas de concepto y recomendaciones para corregirlas.",
+            "time": "Ene 2023 – Abr 2023",
             "company": "31 Rooms"
         },
         "conexionesTI": {
-            "occupation": "Practicante de Redes",
-            "description": "Proyecto de grado de carrera técnica: Administración e instalación de enlaces inalámbricos mediante radiofrecuencias de un Proveedor de Servicios de Internet Inalámbrico. Administración de routers, access point, switches y antenas 5Ghz. Configuración enlaces inalámbricos punto-a-punto y punto-a-multipunto. Administración de redes LAN, WLAN y WAN.",
-            "time": "Mayo 2021 - Agosto 2021",
-            "company": "Conexiones TI"
+            "occupation": "Practicante de redes inalámbricas",
+            "description": "Instalé y alineé antenas de 5 GHz para enlaces punto a punto y punto a multipunto. Ajusté las frecuencias para reducir interferencias y atendí problemas de señal.",
+            "time": "May 2021 – Ago 2021",
+            "company": "ConexionesTI"
         }
     },
     "home": {
@@ -108,10 +123,9 @@ export const TEXTS_GENERAL = {
         "explore": "Explorar artículos",
         "title": "Blog de ciberseguridad",
         "posts": {
-            "description": "Artículos sobre Ciberseguridad, Linux, Windows, Redes y más",
-            "viewAll": "Ver Todos los Artículos",
-            "featured": "Artículos Destacados",
-            "recent": "Artículos Recientes"
+            "viewAll": "Ver todos los artículos",
+            "featured": "Artículos destacados",
+            "recent": "Artículos recientes"
         }
     },
     "header": {
@@ -124,24 +138,23 @@ export const TEXTS_GENERAL = {
     "footer": {
         "licenseIntro": "Este proyecto está licenciado bajo los términos de la",
         "licenseName": "GNU General Public License v3.0",
-        "resources": "Recursos Externos",
-        "quickLinks": "Enlaces Rápidos"
+        "resources": "Recursos externos",
+        "quickLinks": "Enlaces rápidos"
     },
     "post": {
         "readTime": (minutes: number) => `${minutes} min`,
         "featured": "Destacado",
         "share": "Compartir este artículo",
-        "back": "Volver al Blog",
+        "back": "Volver al blog",
         "copyLink": "Copiar enlace",
         "updated": "Actualizado:",
         "published": "Publicado:",
         "breadcrumb": "Ruta de navegación",
         "copied": "Enlace copiado",
         "copyFailed": "No se pudo copiar el enlace. Puedes copiarlo desde la barra de direcciones.",
-        "pageTitle": (title: string) => `Blog - ${title}`
     },
     "blog": {
-        "description": "Artículos sobre desarrollo web, tecnología y las últimas tendencias en programación",
+        "description": "Guías y laboratorios de ciberseguridad, redes y Linux.",
         "empty": {
             "description": "Intenta con otros términos de búsqueda o categorías",
             "title": "No se encontraron artículos"
@@ -156,7 +169,6 @@ export const TEXTS_GENERAL = {
             "list": "Vista en lista",
             "label": "Vista:"
         },
-        "allArticles": "Todos los Artículos",
         "sort": {
             "shortest": "Lectura rápida",
             "newest": "Más recientes",
@@ -167,46 +179,44 @@ export const TEXTS_GENERAL = {
             "titleDescending": "Título Z-A"
         },
         "stats": {
-            "averageMinutes": "Min promedio",
-            "categories": "Categorías",
-            "articles": "Artículos"
+            "summary": (categories: number, minutes: number) => `Catálogo: ${categories} categorías · ${minutes} min de lectura en promedio`
         },
+        "categories": "Filtrar por categoría",
         "all": "Todos",
         "title": "Blog"
     },
     "about": {
         "story": {
             "introduction": "¡Hola! Soy Marco, especialista en ciberseguridad. Actualmente coordino la ciberseguridad de los servicios digitales de un organismo gubernamental. Mi trabajo abarca desde la identificación hasta la mitigación de riesgos de seguridad informática a través de pruebas de penetración, hardenizado de servidores y dispositivos de red, implementación de medidas de seguridad, respuesta ante incidentes y concientización con el objetivo de proteger los activos de información.",
-            "blog": "Este blog nació de mi deseo de compartir mi conocimiento y ayudar a otros profesionales y estudiantes en su en sus actividades diarias en temas de tecnologia y ciberseguridad. Aquí encontrarás tutoriales, tips, y descubrimientos sobre ciberseguridad.",
-            "specialization": "Especializado en pentesting web, sin embargo, mis conocimientos y habilidades se extienden en temas de seguridad perimetral con Firewalls de red, host, web y de correos así como la inteligencia de amenazas.",
+            "blog": "Escribo este blog para compartir lo que aprendo en mi trabajo y en mis laboratorios. Espero que estos tutoriales y notas sobre ciberseguridad les sirvan a estudiantes y profesionales en su día a día.",
+            "specialization": "Me especializo en pentesting web. También trabajo en inteligencia de amenazas y en la protección de redes, equipos, aplicaciones web y servicios de correo.",
             "title": "Mi historia"
         },
         "hobbies": {
             "coffee": {
                 "description": "Me encanta visitar cafeterías locales, para disfrutar de un buen café y de la comida que preparan mientras convivo con mis amigos o escucho un podcast.",
-                "title": "Cafeterias"
+                "title": "Cafeterías"
             },
             "games": {
                 "description": "Me gusta desconectar jugando videojuegos, especialmente Shooters y juegos tipo Sandbox y aventura ya sea con mis amigos o por mi cuenta.",
                 "title": "Videojuegos"
             },
-            "title": "Cuando No Estoy Trabajando"
+            "title": "Cuando no estoy trabajando"
         },
         "intro": {
-            "after": "realizando actividades de inteligencia de amenazas, respuesta ante incidentes, seguridad perimetral y pentesting",
-            "before": "Especialista en Ciberseguridad con",
+            "after": "en inteligencia de amenazas, respuesta ante incidentes, seguridad perimetral y pentesting.",
+            "before": "Especialista en ciberseguridad con",
             "highlight": "3 años de experiencia"
         },
         "experience": {
-            "description": "Lugares donde he trabajado y los puestos que he tenido a lo largo de mi carrera en redes y ciberseguridad.",
+            "description": "Empecé instalando enlaces inalámbricos. Hoy lidero proyectos de ciberseguridad y coordino la respuesta a incidentes.",
             "title": "Experiencia profesional"
         },
         "philosophy": {
             "quote": "\"Si sólo haces lo que sabes hacer, no serás más de lo que eres.\"",
             "title": "Mi filosofía"
         },
-        "avatarAlt": "Logo de la página, mi avatar",
-        "skillsTitle": "Habilidades y Conocimientos"
+        "skillsTitle": "Habilidades y conocimientos"
     },
     "errors": {
         "canonicalSite": "Define site en astro.config.mjs para generar las URL canónicas.",

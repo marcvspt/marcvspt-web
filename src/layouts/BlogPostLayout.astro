@@ -1,4 +1,5 @@
 ---
+import { Picture, getImage } from 'astro:assets';
 import { TEXTS_GENERAL } from "@/lib/texts.ts";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Header from "@/components/Header.astro";
@@ -21,25 +22,34 @@ const {
   category,
   tags,
   image,
+  imageAlt,
   featured,
 } = frontmatter;
 
+const socialImage = image.format === 'svg' ? image : await getImage({
+  src: image,
+  width: Math.min(image.width, 1200),
+  format: 'jpg',
+  background: '#0f172a',
+  quality: 88,
+});
+const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
 
 ---
 
 <BaseLayout
-  title={TEXTS_GENERAL.post.pageTitle(title)}
+  title={title}
   description={description}
-  article={{ headline: title, image, publishedAt, updatedAt }}
+  article={{ headline: title, image: socialImage.src, imageAlt, category, publishedAt, updatedAt }}
 >
   <Header />
 
   <main id="main-content" tabindex="-1" class="pt-16">
     <article>
       <header class="bg-linear-to-br from-slate-900 via-blue-900 to-slate-900">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-6 sm:pt-10 sm:pb-8">
           <!-- Breadcrumb -->
-          <nav aria-label={TEXTS_GENERAL.post.breadcrumb} class="mb-8 animate-fade-in">
+          <nav aria-label={TEXTS_GENERAL.post.breadcrumb} class="mb-5">
             <ol class="flex flex-wrap items-center gap-2 text-sm text-slate-300">
               <li>
                 <a
@@ -56,14 +66,13 @@ const {
                   >{SITE_PAGES.Blog.label}</a
                 >
               </li>
-              <li aria-current="page"><span aria-hidden="true" class="mx-2">/</span>{title}</li>
+              <li class="sr-only" aria-current="page"><span aria-hidden="true" class="mx-2">/</span>{title}</li>
             </ol>
           </nav>
 
           <!-- Category and Featured Badge -->
           <div
-            class="flex items-center gap-3 mb-6 animate-slide-up"
-            style="animation-delay: 0.1s;"
+            class="flex flex-wrap items-center gap-3 mb-4"
           >
             <span
               class="bg-blue-700 text-white px-4 py-2 rounded-full text-sm font-medium"
@@ -84,24 +93,21 @@ const {
 
           <!-- Title -->
           <h1
-            class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight animate-slide-up"
-            style="animation-delay: 0.2s;"
+            class="text-balance wrap-anywhere text-3xl sm:text-4xl lg:text-[2.5rem] font-bold text-white mb-4 leading-tight"
           >
             {title}
           </h1>
 
           <!-- Excerpt -->
           <p
-            class="text-xl text-slate-300 mb-8 leading-relaxed animate-slide-up"
-            style="animation-delay: 0.3s;"
+            class="text-lg sm:text-xl text-slate-300 mb-5 leading-relaxed"
           >
             {description}
           </p>
 
           <!-- Meta Information -->
           <div
-            class="flex flex-wrap items-center gap-6 text-slate-300 mb-8 animate-slide-up"
-            style="animation-delay: 0.4s;"
+            class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-300 mb-4"
           >
             <div class="flex items-center gap-2">
               <svg
@@ -164,13 +170,12 @@ const {
 
           <!-- Tags -->
           <div
-            class="flex flex-wrap gap-2 animate-slide-up"
-            style="animation-delay: 0.5s;"
+            class="flex flex-wrap gap-2"
           >
             {
               /* TODO: agregar enlace para ver articulos con esos tags */
               tags.map((tag) => (
-                <span class="px-3 py-1 bg-slate-800/60 border border-slate-700 text-slate-300 text-sm rounded-md hover:bg-slate-700/60 hover:border-blue-500/50 transition-all duration-300">
+                <span class="px-3 py-1 bg-slate-800/60 border border-slate-700 text-slate-300 text-sm rounded-md wrap-anywhere">
                   #{tag}
                 </span>
               ))
@@ -180,38 +185,43 @@ const {
 
         <!-- Hero Image -->
         <div
-          class="relative overflow-hidden animate-slide-up pb-16"
-          style="animation-delay: 0.6s;"
+          class="pb-6 sm:pb-10"
         >
-          <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="relative rounded-2xl overflow-hidden shadow-2xl">
-              <img
-                src={image}
-                alt=""
-                class="w-full h-64 md:h-80 lg:h-96 object-cover"
-              />
-              <div
-                class="absolute inset-0 bg-linear-to-t from-slate-900/20 to-transparent"
-              >
-              </div>
+          <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="overflow-hidden rounded-xl bg-slate-900">
+              {image.format === 'svg' ? (
+                <img src={image.src} width={image.width} height={image.height} alt={imageAlt ?? ""} fetchpriority="high" class={coverClass} />
+              ) : (
+                <Picture
+                  src={image}
+                  formats={['avif']}
+                  fallbackFormat="webp"
+                  widths={[480, 640, 960, 1280, 1664]}
+                  sizes="(min-width: 896px) 848px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
+                  quality={85}
+                  alt={imageAlt ?? ""}
+                  priority
+                  class={coverClass}
+                />
+              )}
             </div>
           </div>
         </div>
       </header>
 
       <!-- Content -->
-      <section class="bg-slate-900 py-16">
+      <section class="bg-slate-900 pt-8 sm:pt-12">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
-            class="bg-slate-800/30 backdrop-blur-sm rounded-2xl border border-slate-700 p-8 md:p-12"
+            class="mx-auto max-w-[72ch] sm:text-lg"
           >
             <!-- Markdown Content -->
-            <div class="prose prose-lg prose-invert max-w-none">
+            <div class="prose prose-invert max-w-none wrap-anywhere sm:prose-lg prose-pre:overflow-x-auto prose-table:text-sm">
               <slot />
             </div>
 
             <!-- Share Section -->
-            <div class="mt-16 pt-8 border-t border-slate-700">
+            <div class="mt-10 pt-6 border-t border-slate-700">
               <h2 class="text-xl font-semibold text-white mb-6">
                 {TEXTS_GENERAL.post.share}
               </h2>

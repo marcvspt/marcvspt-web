@@ -1,0 +1,52 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import brandIcon from "@/assets/marcvspt-icon.svg?url";
+import { SITE_PAGES } from "@/lib/navigation.ts";
+import { TEXTS_GENERAL } from "@/lib/texts.ts";
+
+const { code, title, description, backHome } = TEXTS_GENERAL.notFound;
+---
+
+<BaseLayout title={`${code} · ${title}`} description={description}>
+  <Header />
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="grid min-h-[70svh] place-items-center bg-linear-to-br from-slate-900 via-blue-900 to-slate-900 px-4 pb-14 pt-28 text-center sm:pb-20 sm:pt-36"
+  >
+    <div>
+      <h1 class="mb-5 text-balance text-4xl font-bold text-white sm:text-5xl">
+        <span class="sr-only">{code} </span>
+        <span
+          aria-hidden="true"
+          class="mb-6 flex items-center justify-center text-8xl font-extrabold leading-none sm:text-9xl"
+        >
+          {code[0]}
+          <img src={brandIcon} alt="" width="128" height="128" class="size-[0.9em]" />
+          {code[2]}
+        </span>
+        {title}
+      </h1>
+      <p class="mx-auto mb-7 max-w-xl text-pretty text-lg leading-relaxed text-slate-300 md:text-xl">
+        {description}
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a
+          href={SITE_PAGES.Home.href}
+          class="inline-flex items-center rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white transition-colors duration-300 hover:bg-blue-600"
+        >
+          {backHome}
+        </a>
+        <a
+          href={SITE_PAGES.Blog.href}
+          class="inline-flex items-center rounded-lg border border-slate-400 px-6 py-3 font-semibold text-slate-200 transition-colors duration-300 hover:border-blue-300 hover:text-blue-200"
+        >
+          {TEXTS_GENERAL.home.explore}
+        </a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
