@@ -23,7 +23,6 @@ function normalizeSearch(value: string): string {
         .replace(/n\u0303|\p{M}/gu, (mark) => mark === 'n\u0303' ? 'ñ' : '')
         .trim();
 }
-const state: SearchState = { category: null, search: '', sort: BLOG_SORT_OPTIONS[0], view: 'grid' };
 let controller: AbortController | undefined;
 
 function initializeSearch() {
@@ -35,8 +34,20 @@ function initializeSearch() {
     const status = document.querySelector<HTMLElement>('#searchStatus');
     const grid = document.querySelector<HTMLButtonElement>('#gridView');
     const list = document.querySelector<HTMLButtonElement>('#listView');
-    if (!input || !container || !sort || !noResults || !status || !grid || !list) return;
+    const category = document.querySelector<HTMLSelectElement>('#categorySelect');
+    const more = document.querySelector<HTMLButtonElement>('#morePosts');
+    const reset = document.querySelector<HTMLButtonElement>('#resetFilters');
+    if (!more || !category || !reset || !input || !container || !sort || !noResults || !status || !grid || !list) return;
 
+    const params = new URLSearchParams(location.search);
+    const batchSize = 18;
+    let page = Math.max(1, Number.parseInt(params.get('page') ?? '', 10) || 1);
+    const state: SearchState = {
+        category: params.get('category') || null,
+        search: params.get('q') ?? '',
+        sort: BLOG_SORT_OPTIONS.find(({ value }) => value === params.get('sort')) ?? BLOG_SORT_OPTIONS[0],
+        view: params.get('view') === 'list' ? 'list' : 'grid',
+    };
     controller = new AbortController();
     const { signal } = controller;
     const filters = Array.from(document.querySelectorAll<HTMLButtonElement>('.category-filter'));
@@ -54,7 +65,23 @@ function initializeSearch() {
     input.value = state.search;
     sort.value = state.sort.value;
 
+    function syncUrl() {
+        const url = new URL(location.href);
+        const values = {
+            page: page > 1 ? String(page) : null,
+            q: state.search, category: state.category,
+            sort: state.sort === BLOG_SORT_OPTIONS[0] ? null : state.sort.value,
+            view: state.view === 'grid' ? null : state.view,
+        };
+        for (const [key, value] of Object.entries(values)) {
+            if (value) url.searchParams.set(key, value);
+            else url.searchParams.delete(key);
+        }
+        if (url.href !== location.href) history.replaceState(history.state, '', url);
+    }
+
     function updateFilters() {
+        if (category) category.value = state.category ?? '';
         filters.forEach((button) => {
             const active = button.getAttribute('data-category') === state.category;
             button.setAttribute('aria-pressed', String(active));
@@ -69,7 +96,8 @@ function initializeSearch() {
         list.setAttribute('aria-pressed', String(!isGrid));
     }
 
-    function render({ reorder = false, announce = false } = {}) {
+    function render({ reorder = false, announce = false, restart = false } = {}) {
+        if (restart) page = 1;
         if (!container || !noResults || !status) return;
         if (reorder) {
             posts.sort(state.sort.compare);
@@ -81,9 +109,11 @@ function initializeSearch() {
         let visible = 0;
         posts.forEach((post) => {
             const matches = (state.category === null || state.category === post.category) && post.searchText.includes(query);
-            post.element.hidden = !matches;
+            post.element.hidden = !matches || visible >= page * batchSize;
             if (matches) visible++;
         });
+        if (more) more.hidden = visible <= page * batchSize;
+        if (reset) reset.hidden = !state.category && !state.search;
         noResults.hidden = visible > 0;
         container.hidden = visible === 0;
         if (announce) {
@@ -92,24 +122,54 @@ function initializeSearch() {
         }
     }
 
-    input.addEventListener('input', () => { state.search = input.value; render({ announce: true }); }, { signal });
+    more.addEventListener('click', () => {
+        const last = posts.filter(({ element }) => !element.hidden).at(-1);
+        if (!last) return;
+        page++;
+        render();
+        syncUrl();
+        const firstNew = posts.slice(posts.indexOf(last) + 1).find(({ element }) => !element.hidden);
+        firstNew?.element.querySelector('a')?.focus();
+    }, { signal });
+    reset.addEventListener('click', () => {
+        state.search = input.value = '';
+        state.category = null;
+        updateFilters();
+        render({ announce: true, restart: true });
+        syncUrl();
+        input.focus();
+    }, { signal });
+    category.addEventListener('change', () => {
+        state.category = category.value || null;
+        updateFilters();
+        render({ announce: true, restart: true });
+        syncUrl();
+    }, { signal });
+    input.addEventListener('input', () => {
+        state.search = input.value;
+        render({ announce: true, restart: true });
+        syncUrl();
+    }, { signal });
     sort.addEventListener('change', () => {
         const option = BLOG_SORT_OPTIONS.find(({ value }) => value === sort.value);
         if (option) {
             state.sort = option;
+            syncUrl();
             render({ reorder: true });
         }
     }, { signal });
     filters.forEach((button) => button.addEventListener('click', () => {
         state.category = button.getAttribute('data-category');
         updateFilters();
-        render({ announce: true });
+        render({ announce: true, restart: true });
+        syncUrl();
     }, { signal }));
-    grid.addEventListener('click', () => { state.view = 'grid'; updateView(); }, { signal });
-    list.addEventListener('click', () => { state.view = 'list'; updateView(); }, { signal });
+    grid.addEventListener('click', () => { state.view = 'grid'; updateView(); syncUrl(); }, { signal });
+    list.addEventListener('click', () => { state.view = 'list'; updateView(); syncUrl(); }, { signal });
     updateFilters();
     updateView();
-    render({ reorder: true, announce: true });
+    // El HTML inicial ya está ordenado por fecha descendente.
+    render({ reorder: state.sort !== BLOG_SORT_OPTIONS[0], announce: true });
 }
 
 document.addEventListener('astro:page-load', initializeSearch);

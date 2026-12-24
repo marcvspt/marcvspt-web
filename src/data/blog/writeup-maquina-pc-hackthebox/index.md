@@ -6,6 +6,7 @@ readTimeMinutes: 23
 category: 'WriteUp'
 tags: [HackTheBox, gRPC, Python, Linux]
 image: './pc.webp'
+thumbnail: './thumbnail.svg'
 featured: false
 ---
 

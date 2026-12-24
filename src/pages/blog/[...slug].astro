@@ -1,28 +1,41 @@
 ---
 import { render } from "astro:content";
-import { getPublishedPosts } from "@/lib/blog/content.ts";
+import { getPublishedPosts, publicationStatus } from "@/lib/blog/content.ts";
 import BlogPostLayout from "@/layouts/BlogPostLayout.astro";
-import type { BlogPostEntry, BlogPostFrontmatter } from "@/lib/types/blog.ts";
+import type { PostNavigation, BlogPostEntry, BlogPostFrontmatter } from "@/lib/types/blog.ts";
 
 export async function getStaticPaths() {
-    const posts = await getPublishedPosts();
+    const posts = await getPublishedPosts({ report: import.meta.env.PROD, preview: true });
 
-    return posts.map((post) => ({
-        params: { slug: post.id },
-        props: { post },
-    }));
+    const published = posts.filter(({ data }) => publicationStatus(data) === 'published');
+    const links = published.map(({ id, data }) => ({ id, title: data.title }));
+    const navigation = new Map(published.map(({ id }, index) => [
+        id, { older: links[index + 1], newer: links[index - 1] },
+    ] as const));
+    return posts.map((post) => {
+        const related = published.map(({ data }, i) => ({
+            ...links[i],
+            score: Number(data.category === post.data.category) * 2
+                + data.tags.filter((tag) => post.data.tags.includes(tag)).length,
+        })).filter(({ id, score }) => id !== post.id && score > 0)
+            .sort((a, b) => b.score - a.score).slice(0, 3);
+        return {
+            params: { slug: post.id },
+            props: { post, ...navigation.get(post.id), related },
+        };
+    });
 }
 
-interface Props {
+interface Props extends PostNavigation {
     post: BlogPostEntry;
 }
 
-const { post } = Astro.props as Props;
-const { Content } = await render(post);
+const { post, ...navigation } = Astro.props as Props;
+const { Content, headings } = await render(post);
 
 const frontmatter: BlogPostFrontmatter = post.data;
 ---
 
-<BlogPostLayout frontmatter={frontmatter}>
+<BlogPostLayout frontmatter={frontmatter} headings={headings} {...navigation}>
     <Content />
 </BlogPostLayout>

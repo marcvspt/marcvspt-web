@@ -6,6 +6,7 @@ readTimeMinutes: 12
 category: 'Infraestructura'
 tags: [Astro, Dokploy, Cloud, VPS, Infraestructura, Deploy, Railpack, SSR, SSG]
 image: './astro-dokploy.webp'
+thumbnail: './thumbnail.svg'
 featured: true
 ---
 

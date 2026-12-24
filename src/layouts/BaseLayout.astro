@@ -6,15 +6,23 @@ import faviconUrl from "@/assets/marcvspt-icon.svg?url&no-inline";
 import { SITE_DATA, SITE_LOCALE } from '@/lib/site.ts';
 import { SITE_PAGES } from '@/lib/navigation.ts';
 
+import { getImage } from 'astro:assets';
+import homeImage from '@/assets/social-home.svg';
+import blogImage from '@/assets/social-blog.svg';
+import aboutImage from '@/assets/social-about.svg';
+import { SOCIAL_DATA } from '@/lib/links.ts';
 import { ClientRouter } from "astro:transitions";
 
 export interface Props {
   title: string;
   description?: string;
   canonical?: string;
+  noindex?: boolean;
   article?: {
     headline: string;
     image: string;
+    width: number;
+    height: number;
     imageAlt?: string;
     category: string;
     publishedAt: Date;
@@ -26,16 +34,33 @@ const {
   title,
   description = SITE_DATA.description,
   canonical,
+  noindex = false,
   article,
 } = Astro.props;
 if (!Astro.site) {
   throw new Error(TEXTS_GENERAL.errors.canonicalSite);
 }
-const canonicalURL = new URL(canonical ?? Astro.url.pathname, Astro.site).href;
+const path = Astro.url.pathname.replace(/\/+$/, '') + '/';
+const canonicalURL = new URL(canonical ?? path, Astro.site).href;
 const pageTitle = TEXTS_GENERAL.site.pageTitle(SITE_DATA.name, title);
-const imageURL = new URL(article?.image ?? '/img/logo.webp', Astro.site).href;
+const isProfile = path === SITE_PAGES.About.href;
+const artwork = isProfile ? aboutImage : path.startsWith(SITE_PAGES.Blog.href) ? blogImage : homeImage;
+const social = article ?? {
+  image: (await getImage({ src: artwork, format: 'jpg', width: 1200, quality: 88 })).src,
+  width: 1200,
+  height: 630,
+  imageAlt: pageTitle,
+};
+const imageURL = new URL(social.image, Astro.site).href;
+const profileURL = new URL(SITE_PAGES.About.href, Astro.site).href;
+const author = {
+  "@type": "Person",
+  "@id": profileURL + "#author",
+  name: SITE_DATA.name,
+  url: profileURL,
+  sameAs: SOCIAL_DATA.filter(({ id }) => id !== 'contact').map(({ href }) => href),
+};
 const articleData = article && {
-  "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: article.headline,
   articleSection: article.category,
@@ -46,24 +71,38 @@ const articleData = article && {
   inLanguage: SITE_LOCALE.html,
   datePublished: article.publishedAt.toISOString(),
   dateModified: article.updatedAt?.toISOString(),
-  author: {
-    "@type": "Person",
-    name: SITE_DATA.name,
-    url: new URL(SITE_PAGES.About.href, Astro.site).href,
-  },
+  author,
+};
+const breadcrumb = article && {
+  "@type": "BreadcrumbList",
+  itemListElement: [SITE_PAGES.Home, SITE_PAGES.Blog, { label: article.headline, href: canonicalURL }]
+    .map(({ label, href }, index) => ({
+      "@type": "ListItem", position: index + 1, name: label,
+      item: new URL(href, canonicalURL).href,
+    })),
+};
+const pageData = {
+  "@type": isProfile ? "ProfilePage" : path === '/' ? "WebSite" : "CollectionPage",
+  name: path === '/' ? SITE_DATA.name : title,
+  url: canonicalURL, description, inLanguage: SITE_LOCALE.html,
+  ...(isProfile ? { mainEntity: author } : { author }),
 };
 // Evita que el texto del frontmatter pueda cerrar el bloque JSON-LD.
-const articleJson = articleData && JSON.stringify(articleData).replace(/</g, "\\u003c");
+const structuredData = !noindex && JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": articleData ? [articleData, breadcrumb] : [pageData],
+}).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
 <html lang={SITE_LOCALE.html} class="scroll-pt-20 motion-safe:scroll-smooth">
   <head>
     <meta charset="UTF-8" />
+    <link rel="preload" href="/fonts/inter-latin-v20.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" sizes="any" href={faviconUrl} />
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalURL} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE_DATA.name} href={new URL("rss.xml", Astro.site)} />
     <meta property="og:type" content={article ? "article" : "website"} />
@@ -71,8 +110,11 @@ const articleJson = articleData && JSON.stringify(articleData).replace(/</g, "\\
     <meta property="og:title" content={article?.headline ?? pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={imageURL} />
-    {article?.imageAlt && <meta property="og:image:alt" content={article.imageAlt} />}
-    <meta name="twitter:card" content={article ? "summary_large_image" : "summary"} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(social.width)} />
+    <meta property="og:image:height" content={String(social.height)} />
+    {social.imageAlt && <meta property="og:image:alt" content={social.imageAlt} />}
+    <meta name="twitter:card" content="summary_large_image" />
     {article && (
       <>
         <meta name="author" content={SITE_DATA.name} />
@@ -83,7 +125,7 @@ const articleJson = articleData && JSON.stringify(articleData).replace(/</g, "\\
     )}
     <meta property="og:site_name" content={SITE_DATA.name} />
     <meta property="og:locale" content={SITE_LOCALE.openGraph} />
-    {articleJson && <script is:inline type="application/ld+json" set:html={articleJson}></script>}
+    {structuredData && <script is:inline type="application/ld+json" set:html={structuredData}></script>}
     <title>{pageTitle}</title>
     <ClientRouter />
   </head>

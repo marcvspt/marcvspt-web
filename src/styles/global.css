@@ -104,3 +104,75 @@
   font-weight: 400;
   border: 1px solid rgba(110, 118, 129, 0.3);
 }
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  @media (scripting: none) {
+    [data-search-controls] {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
+}
+
+[data-expanded][data-zoomed] img {
+  width: 200%;
+  max-width: none;
+  max-height: none;
+}
+
+[data-body] :is(h2, h3):target {
+  text-decoration: underline var(--color-blue-400);
+  text-underline-offset: .25em;
+}
+
+[data-body] .not-prose + pre {
+  margin-top: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+/* El gris de los comentarios de GitHub Dark tiene poco contraste sobre #24292e. */
+[data-body] pre.github-dark span[style^="color:#6a737d" i] {
+  color: #a6b4c5 !important;
+}
+
+[data-body] img {
+  margin-inline: auto;
+  border-radius: var(--radius-lg);
+}
+
+[data-body] button[aria-haspopup="dialog"] {
+  margin-block: 1.5rem;
+}
+
+[data-body] button[aria-haspopup="dialog"] img {
+  margin-block: 0;
+}
+
+[data-body] table {
+  min-width: min-content;
+  overflow-wrap: normal;
+}
+
+[data-body] blockquote {
+  border-color: var(--color-blue-400);
+  padding-block: .25rem;
+}
+
+[data-body] a:hover {
+  color: var(--color-blue-200);
+}

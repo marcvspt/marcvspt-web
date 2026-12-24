@@ -142,6 +142,29 @@ export const TEXTS_GENERAL = {
         "quickLinks": "Enlaces rápidos"
     },
     "post": {
+        "draft": "Borrador",
+        "scheduled": "Programado",
+        "plannedDate": "Fecha prevista:",
+        "obsolete": "Guía obsoleta",
+        "obsoleteTitle": (title: string) => `(Obsoleto) ${title}`,
+        "warning": "Esta guía se conserva como referencia histórica. Los pasos pueden haber dejado de funcionar.",
+        "table": "Tabla del artículo",
+        "contents": "En este artículo",
+        "related": "Artículos relacionados",
+        "older": "Anterior",
+        "newer": "Siguiente",
+        "expand": (alt: string) => `Ampliar imagen. ${alt}`,
+        "expandLabel": "Ampliar imagen",
+        "close": "Cerrar imagen",
+        "zoom": "Ampliar al doble",
+        "fit": "Ajustar a pantalla",
+        "original": "Abrir imagen en otra pestaña",
+        "copyCode": "Copiar código",
+        "codeCopied": "Código copiado",
+        "codeError": "No se pudo copiar. Selecciona el código manualmente.",
+        "permalink": (heading: string) => `Enlace a ${heading}`,
+        "shareNative": "Compartir",
+        "shareFailed": "No se pudo compartir. Prueba a copiar el enlace.",
         "readTime": (minutes: number) => `${minutes} min`,
         "featured": "Destacado",
         "share": "Compartir este artículo",
@@ -154,9 +177,18 @@ export const TEXTS_GENERAL = {
         "copyFailed": "No se pudo copiar el enlace. Puedes copiarlo desde la barra de direcciones.",
     },
     "blog": {
+        "buildSummary": (published: number, scheduled: number, drafts: number, next?: string) =>
+            `[blog] Publicados ${published} · Programados ${scheduled} · Borradores ${drafts}` +
+            (next ? ` · Próxima fecha ${next} (UTC)` : ''),
+        "archives": "Explorar por tema",
+        "archiveTitle": (category: string) => `Artículos de ${category}`,
+        "archiveDescription": (category: string) => `Guías, análisis y notas de laboratorio sobre ${category} en el blog de Marcvs Pt.`,
+        "more": "Mostrar más artículos",
+        "reset": "Limpiar filtros",
+        "rss": "Suscribirse por RSS",
         "description": "Guías y laboratorios de ciberseguridad, redes y Linux.",
         "empty": {
-            "description": "Intenta con otros términos de búsqueda o categorías",
+            "description": "Prueba con otra palabra o limpia los filtros.",
             "title": "No se encontraron artículos"
         },
         "search": {
@@ -183,7 +215,7 @@ export const TEXTS_GENERAL = {
         },
         "categories": "Filtrar por categoría",
         "all": "Todos",
-        "title": "Blog"
+        "title": "Blog de ciberseguridad"
     },
     "about": {
         "story": {
@@ -206,7 +238,7 @@ export const TEXTS_GENERAL = {
         "intro": {
             "after": "en inteligencia de amenazas, respuesta ante incidentes, seguridad perimetral y pentesting.",
             "before": "Especialista en ciberseguridad con",
-            "highlight": "3 años de experiencia"
+            "highlight": (years: number) => `${years} años de experiencia`
         },
         "experience": {
             "description": "Empecé instalando enlaces inalámbricos. Hoy lidero proyectos de ciberseguridad y coordino la respuesta a incidentes.",

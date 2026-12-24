@@ -4,8 +4,8 @@ import type { LinkItem, SitePage } from '@/lib/types/site.ts';
 
 export const SITE_PAGES = {
     Home: { id: 'home', ...TEXTS_GENERAL.pages.Home, description: SITE_DATA.description, href: '/' },
-    Blog: { id: 'blog', ...TEXTS_GENERAL.pages.Blog, href: '/blog' },
-    About: { id: 'about', ...TEXTS_GENERAL.pages.About, href: '/about' },
+    Blog: { id: 'blog', ...TEXTS_GENERAL.pages.Blog, href: '/blog/' },
+    About: { id: 'about', ...TEXTS_GENERAL.pages.About, href: '/about/' },
 } satisfies Record<'Home' | 'Blog' | 'About', SitePage>;
 
 export const MAIN_NAVIGATION: LinkItem[] = [SITE_PAGES.Home, SITE_PAGES.Blog, SITE_PAGES.About];

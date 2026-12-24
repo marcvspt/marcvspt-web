@@ -6,6 +6,7 @@ readTimeMinutes: 34
 category: 'Configuración'
 tags: [HTTP, HTTPS, SSL, TLS, Web, Debian, Apache, Nginx, Linux]
 image: './certssl.webp'
+thumbnail: './thumbnail.svg'
 featured: true
 ---
 
@@ -66,7 +67,7 @@ Otra opción son los [certificados autofirmados](https://www.entrust.com/es/reso
 
 En `/etc/hosts` se configura un dominio `.local` o uno con un dominio de nivel superior (`TLD`) no registrado para que apunte a la IP del servidor. En este ejemplo se usa `example-domain.local` con los subdominios `www.example-domain.local`, `db.example-domain.local` y `docker.example-domain.local`.
 
-```conf
+```text
 127.0.0.1   localhost
 127.0.1.1   debian
 
@@ -101,7 +102,7 @@ sudo nano /etc/apache2/conf-available/ssl-params.conf
 
 CONTENIDO
 
-```conf
+```apache
 SSLCipherSuite EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH
 SSLProtocol All -SSLv2 -SSLv3 -TLSv1 -TLSv1.1
 SSLHonorCipherOrder On
@@ -126,7 +127,7 @@ sudo nano /etc/apache2/sites-available/default-ssl.conf
 
 CONTENIDO
 
-```conf
+```apache
 <IfModule mod_ssl.c>
     <VirtualHost _default_:443>
         ServerAdmin webmaster@localhost
@@ -160,7 +161,7 @@ sudo nano /etc/apache2/sites-available/000-default.conf
 
 CONTENIDO
 
-```conf
+```apache
 <VirtualHost *:80>
     ServerAdmin webmaster@localhost
 
@@ -221,7 +222,7 @@ sudo nano /etc/apache2/sites-available/db.example-domain.local.conf
 
 CONTENIDO
 
-```conf
+```apache
 <VirtualHost *:80>
     ServerName db.example-domain.local
     Redirect permanent "/" "https://db.example-domain.local/"
@@ -285,7 +286,7 @@ sudo nano /etc/apache2/sites-available/default-ssl.conf
 
 CONTENIDO
 
-```conf
+```apache
 <IfModule mod_ssl.c>
     <VirtualHost _default_:443>
         ServerAdmin webmaster@localhost
@@ -329,7 +330,7 @@ sudo nano /etc/apache2/sites-available/000-default.conf
 
 CONTENIDO
 
-```conf
+```apache
 <VirtualHost *:80>
     ServerAdmin webmaster@localhost
 
@@ -370,7 +371,7 @@ La redirección se aprecia en las cabeceras de la respuesta a una petición real
 
 En `/etc/hosts` se configura un dominio `.local` o uno con un dominio de nivel superior (`TLD`) no registrado para que apunte a la IP del servidor. En este ejemplo se usa `example-domain.local` con los subdominios `www.example-domain.local`, `db.example-domain.local` y `docker.example-domain.local`.
 
-```conf
+```text
 127.0.0.1   localhost
 127.0.1.1debian
 
@@ -405,7 +406,7 @@ sudo nano /etc/nginx/snippets/example-domain.local.conf
 
 CONTENIDO
 
-```conf
+```nginx
 ssl_certificate /etc/ssl/certs/example-domain.local.crt;
 ssl_certificate_key /etc/ssl/private/example-domain.local.key;
 

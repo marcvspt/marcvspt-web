@@ -4,15 +4,20 @@ import { TEXTS_GENERAL } from "@/lib/texts.ts";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import { formatPostDate, formatReadTime } from '@/lib/blog/presentation.ts';
+import { SITE_DATA } from '@/lib/site.ts';
+import { publicationStatus } from '@/lib/blog/content.ts';
+import { getPostUrl, formatPostDate, formatReadTime } from '@/lib/blog/presentation.ts';
 import { SITE_PAGES } from '@/lib/navigation.ts';
-import type { BlogPostFrontmatter } from '@/lib/types/blog.ts';
+import type { PostNavigation, BlogPostFrontmatter } from '@/lib/types/blog.ts';
 
-export interface Props {
+export interface Props extends PostNavigation {
+  headings: { depth: number; slug: string; text: string }[];
   frontmatter: BlogPostFrontmatter;
 }
 
-const { frontmatter } = Astro.props;
+const { frontmatter, headings, older, newer, related } = Astro.props;
+const status = publicationStatus(frontmatter);
+const sections = headings.filter(({ depth }) => depth === 2);
 const {
   title,
   description,
@@ -26,30 +31,42 @@ const {
   featured,
 } = frontmatter;
 
-const socialImage = image.format === 'svg' ? image : await getImage({
-  src: image,
-  width: Math.min(image.width, 1200),
+const mobileImage = image.format === 'svg' && frontmatter.mobileImage?.format === 'svg'
+  ? frontmatter.mobileImage
+  : undefined;
+const socialSource = image.width < 600 && frontmatter.thumbnail && !imageAlt ? frontmatter.thumbnail : image;
+const socialImage = await getImage({
+  src: socialSource,
+  width: Math.min(socialSource.width, 1200),
   format: 'jpg',
   background: '#0f172a',
   quality: 88,
 });
-const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
+const coverClass = 'mx-auto max-h-[60vh] h-auto max-w-full object-contain';
 
 ---
 
 <BaseLayout
-  title={title}
+  noindex={status !== 'published'}
+  title={frontmatter.obsolete ? TEXTS_GENERAL.post.obsoleteTitle(title) : title}
   description={description}
-  article={{ headline: title, image: socialImage.src, imageAlt, category, publishedAt, updatedAt }}
+  article={{
+    headline: title,
+    image: socialImage.src,
+    width: Number(socialImage.attributes.width),
+    height: Number(socialImage.attributes.height),
+    imageAlt, category, publishedAt, updatedAt,
+  }}
 >
   <Header />
 
   <main id="main-content" tabindex="-1" class="pt-16">
-    <article>
-      <header class="bg-linear-to-br from-slate-900 via-blue-900 to-slate-900">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-6 sm:pt-10 sm:pb-8">
+    <article data-reader>
+      <div aria-hidden="true" data-progress class="fixed inset-x-0 top-16 z-40 h-0.5 origin-left scale-x-0 bg-cyan-300 motion-reduce:hidden"></div>
+      <header class="bg-linear-to-br from-slate-900 via-blue-950 to-slate-900">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-4 sm:pt-10 sm:pb-8">
           <!-- Breadcrumb -->
-          <nav aria-label={TEXTS_GENERAL.post.breadcrumb} class="mb-5">
+          <nav aria-label={TEXTS_GENERAL.post.breadcrumb} class="mb-3">
             <ol class="flex flex-wrap items-center gap-2 text-sm text-slate-300">
               <li>
                 <a
@@ -72,13 +89,14 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
 
           <!-- Category and Featured Badge -->
           <div
-            class="flex flex-wrap items-center gap-3 mb-4"
+            class="flex flex-wrap items-center gap-3 mb-2"
           >
             <span
-              class="bg-blue-700 text-white px-4 py-2 rounded-full text-sm font-medium"
+              class="bg-blue-700 text-white px-3 py-1 rounded-full text-sm font-medium"
             >
               {category}
             </span>
+            {status !== 'published' && <span class="rounded-full bg-amber-200 px-2.5 py-0.5 text-sm font-semibold text-amber-950">{TEXTS_GENERAL.post[status]}</span>}
             {
               featured && (
                 <span class="bg-yellow-500 text-yellow-950 px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">
@@ -100,17 +118,21 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
 
           <!-- Excerpt -->
           <p
-            class="text-lg sm:text-xl text-slate-300 mb-5 leading-relaxed"
+            class="text-base sm:text-xl text-slate-300 mb-3 leading-relaxed"
           >
             {description}
           </p>
 
+          {frontmatter.obsolete && <p class="mb-4 rounded-lg border border-amber-400/50 p-3 text-amber-100">{TEXTS_GENERAL.post.warning}</p>}
+
           <!-- Meta Information -->
           <div
-            class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-300 mb-4"
+            class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-300"
           >
+            <a rel="author" class="font-semibold text-blue-200 underline underline-offset-4" href={SITE_PAGES.About.href}>{SITE_DATA.name}</a>
             <div class="flex items-center gap-2">
               <svg
+                aria-hidden="true"
                 class="w-5 h-5"
                 fill="none"
                 stroke="currentColor"
@@ -124,7 +146,7 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
                 ></path>
               </svg>
               <time datetime={publishedAt.toISOString()}
-                >{TEXTS_GENERAL.post.published} {formatPostDate(publishedAt)}</time
+                >{status === 'published' ? TEXTS_GENERAL.post.published : TEXTS_GENERAL.post.plannedDate} {formatPostDate(publishedAt)}</time
               >
             </div>
 
@@ -132,6 +154,7 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
               updatedAt && (
                 <div class="flex items-center gap-2">
                   <svg
+                    aria-hidden="true"
                     class="w-5 h-5"
                     fill="none"
                     stroke="currentColor"
@@ -153,6 +176,7 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
 
             <div class="flex items-center gap-2">
               <svg
+                aria-hidden="true"
                 class="w-5 h-5"
                 fill="none"
                 stroke="currentColor"
@@ -168,19 +192,6 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
             </div>
           </div>
 
-          <!-- Tags -->
-          <div
-            class="flex flex-wrap gap-2"
-          >
-            {
-              /* TODO: agregar enlace para ver articulos con esos tags */
-              tags.map((tag) => (
-                <span class="px-3 py-1 bg-slate-800/60 border border-slate-700 text-slate-300 text-sm rounded-md wrap-anywhere">
-                  #{tag}
-                </span>
-              ))
-            }
-          </div>
         </div>
 
         <!-- Hero Image -->
@@ -188,9 +199,14 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
           class="pb-6 sm:pb-10"
         >
           <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="overflow-hidden rounded-xl bg-slate-900">
+            <div data-cover class="overflow-hidden rounded-xl">
               {image.format === 'svg' ? (
-                <img src={image.src} width={image.width} height={image.height} alt={imageAlt ?? ""} fetchpriority="high" class={coverClass} />
+                <picture>
+                  {mobileImage && (
+                    <source media="(max-width: 639px)" srcset={mobileImage.src} width={mobileImage.width} height={mobileImage.height} />
+                  )}
+                  <img src={image.src} width={image.width} height={image.height} alt={imageAlt ?? ""} fetchpriority="high" class:list={[coverClass, "w-full"]} />
+                </picture>
               ) : (
                 <Picture
                   src={image}
@@ -205,23 +221,43 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
                 />
               )}
             </div>
+            {imageAlt && !mobileImage && <p aria-hidden="true" class="mt-3 text-sm leading-relaxed text-slate-200 sm:hidden">{imageAlt}</p>}
           </div>
         </div>
       </header>
 
       <!-- Content -->
-      <section class="bg-slate-900 pt-8 sm:pt-12">
+      <section class="bg-slate-900 pt-5 sm:pt-10">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
             class="mx-auto max-w-[72ch] sm:text-lg"
           >
+            {sections.length >= 3 && (
+              <details class="mb-7 rounded-lg border border-slate-600 px-4">
+                <summary class="cursor-pointer py-3 font-semibold">{TEXTS_GENERAL.post.contents}</summary>
+                <ol class="mb-4 list-decimal pl-6 text-blue-200">
+                  {sections.map(({ slug, text }) => <li><a class="block py-2 hover:underline" href={`#${slug}`} data-astro-reload>{text}</a></li>)}
+                </ol>
+              </details>
+            )}
             <!-- Markdown Content -->
-            <div class="prose prose-invert max-w-none wrap-anywhere sm:prose-lg prose-pre:overflow-x-auto prose-table:text-sm">
+            <div data-body class="prose prose-invert max-w-none wrap-anywhere sm:prose-lg prose-pre:overflow-x-auto prose-table:text-sm">
               <slot />
             </div>
 
+            <div class="mt-8 flex flex-wrap gap-x-4">
+              {tags.map((tag) => <a class="py-2 text-base text-blue-300 hover:underline" href={`${SITE_PAGES.Blog.href}?q=${encodeURIComponent(tag)}`}>#{tag}</a>)}
+            </div>
+            {related.length > 0 && <section class="mt-8 border-t border-slate-700 pt-6">
+              <h2 class="mb-3 text-xl font-semibold">{TEXTS_GENERAL.post.related}</h2>
+              <ul>{related.map(({ id, title }) => <li><a class="block py-2 text-blue-300 hover:underline" href={getPostUrl(id)}>{title}</a></li>)}</ul>
+            </section>}
+            <div class="mt-8 grid gap-5 sm:grid-cols-2">
+              {older && <a rel="prev" href={getPostUrl(older.id)} class="text-blue-200 hover:underline"><span class="block text-sm text-slate-300">{TEXTS_GENERAL.post.older}</span>{older.title}</a>}
+              {newer && <a rel="next" href={getPostUrl(newer.id)} class="text-blue-200 hover:underline sm:col-start-2 sm:text-right"><span class="block text-sm text-slate-300">{TEXTS_GENERAL.post.newer}</span>{newer.title}</a>}
+            </div>
             <!-- Share Section -->
-            <div class="mt-10 pt-6 border-t border-slate-700">
+            {status === 'published' && <div data-share-panel hidden class="mt-10 pt-6 border-t border-slate-700">
               <h2 class="text-xl font-semibold text-white mb-6">
                 {TEXTS_GENERAL.post.share}
               </h2>
@@ -229,7 +265,7 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
                 <button
                   type="button"
                   data-copy-link
-                  class="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors duration-300"
+                  class="flex min-h-11 items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors duration-300"
                 >
                   <svg
                     aria-hidden="true"
@@ -247,9 +283,10 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
                   </svg>
                   {TEXTS_GENERAL.post.copyLink}
                 </button>
+                <button hidden type="button" data-share class="min-h-11 rounded-lg bg-blue-700 px-4 hover:bg-blue-600">{TEXTS_GENERAL.post.shareNative}</button>
                 <p data-copy-status role="status" class="text-sm text-slate-300"></p>
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       </section>
@@ -263,6 +300,7 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
           class="inline-flex items-center px-6 py-3 bg-linear-to-r from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 text-white font-semibold rounded-lg transition-all duration-300 border border-slate-600 hover:border-blue-500/50"
         >
           <svg
+            aria-hidden="true"
             class="mr-2 w-5 h-5"
             fill="none"
             stroke="currentColor"
@@ -280,40 +318,18 @@ const coverClass = 'mx-auto max-h-[60vh] w-full object-contain';
     </section>
   </main>
 
+  <dialog data-viewer aria-labelledby="image-caption" class="fixed m-auto max-h-[95dvh] w-[96vw] max-w-6xl rounded-xl bg-slate-900 text-white backdrop:bg-black/85">
+    <div class="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+      <button type="button" data-zoom class="min-h-11 rounded-lg bg-blue-700 px-3">{TEXTS_GENERAL.post.zoom}</button>
+      <a data-original target="_blank" rel="noopener noreferrer" class="text-blue-200 underline">{TEXTS_GENERAL.post.original}</a>
+      <form method="dialog"><button type="submit" class="min-h-11 rounded-lg bg-slate-700 px-4">{TEXTS_GENERAL.post.close}</button></form>
+    </div>
+    <div data-expanded tabindex="0" role="region" aria-labelledby="image-caption" class="max-h-[65dvh] overflow-auto focus-visible:-outline-offset-2"></div>
+    <p id="image-caption" class="p-3 text-sm text-slate-200"></p>
+  </dialog>
   <Footer />
 </BaseLayout>
 
 <script>
-  import { TEXTS_GENERAL } from "@/lib/texts.ts";
-  let controller: AbortController | undefined;
-
-  function initializeCopyLink() {
-    controller?.abort();
-    const button = document.querySelector<HTMLButtonElement>("[data-copy-link]");
-    const status = document.querySelector<HTMLElement>("[data-copy-status]");
-    if (!button || !status) return;
-
-    controller = new AbortController();
-    const { signal } = controller;
-    let copying = false;
-
-    button.addEventListener("click", async () => {
-      if (copying) return;
-
-      copying = true;
-      status.textContent = "";
-      let message: string = TEXTS_GENERAL.post.copied;
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-      } catch {
-        message = TEXTS_GENERAL.post.copyFailed;
-      } finally {
-        copying = false;
-      }
-      if (!signal.aborted) status.textContent = message;
-    }, { signal });
-  }
-
-  document.addEventListener("astro:page-load", initializeCopyLink);
-  document.addEventListener("astro:before-swap", () => controller?.abort());
+  import "@/lib/ui/article.ts";
 </script>

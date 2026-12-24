@@ -5,6 +5,15 @@ export function getPostUrl(slug: string): string {
     return `/blog/${slug}/`;
 }
 
+export function getCategorySlug(category: string): string {
+    return category.toLocaleLowerCase(SITE_LOCALE.sort).normalize('NFD')
+        .replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export function getCategoryUrl(category: string): string {
+    return `/blog/category/${getCategorySlug(category)}/`;
+}
+
 const dateFormatter = new Intl.DateTimeFormat(SITE_LOCALE.date, {
     year: 'numeric', month: 'long', day: 'numeric', timeZone: SITE_LOCALE.timeZone,
 });

@@ -11,7 +11,13 @@ import ControlIcon from "@/assets/control.svg";
 import CoffeeIcon from "@/assets/coffee.svg";
 
 import { SITE_PAGES } from '@/lib/navigation.ts';
-import { SKILLS, PROFESSIONAL_EXPERIENCE } from '@/lib/profile.ts';
+import { SOCIAL_DATA, EXTERNAL_RESOURCES } from '@/lib/links.ts';
+import { EXPERIENCE_START, SKILLS, PROFESSIONAL_EXPERIENCE } from '@/lib/profile.ts';
+
+const now = new Date();
+const years = now.getUTCFullYear() - EXPERIENCE_START.getUTCFullYear()
+  - Number(now.getUTCMonth() < EXPERIENCE_START.getUTCMonth());
+const contact = SOCIAL_DATA.find(({ id }) => id === 'contact');
 ---
 
 <BaseLayout
@@ -23,7 +29,7 @@ import { SKILLS, PROFESSIONAL_EXPERIENCE } from '@/lib/profile.ts';
   <main id="main-content" tabindex="-1" class="pt-16">
     <!-- Hero Section -->
     <section
-      class="bg-linear-to-br from-slate-900 via-blue-900 to-slate-900 py-10 sm:py-14"
+      class="bg-linear-to-br from-slate-900 via-blue-950 to-slate-900 py-10 sm:py-14"
     >
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center">
@@ -35,9 +41,10 @@ import { SKILLS, PROFESSIONAL_EXPERIENCE } from '@/lib/profile.ts';
             class="text-pretty text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto"
           >
             {TEXTS_GENERAL.about.intro.before} <strong
-              >{TEXTS_GENERAL.about.intro.highlight}</strong
+              >{TEXTS_GENERAL.about.intro.highlight(years)}</strong
             > {TEXTS_GENERAL.about.intro.after}
           </p>
+          {contact && <a class="mt-4 inline-flex min-h-11 items-center rounded-lg bg-blue-700 px-5 font-medium hover:bg-blue-600" href={contact.href}>{contact.label}</a>}
         </div>
       </div>
     </section>
@@ -100,18 +107,12 @@ import { SKILLS, PROFESSIONAL_EXPERIENCE } from '@/lib/profile.ts';
 
           <section>
             <h2 class="mb-6 text-2xl font-bold text-white">{TEXTS_GENERAL.about.skillsTitle}</h2>
-            <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-              {SKILLS.map(({ name, percentage }) => (
-                <li>
-                  <div class="mb-2 flex items-baseline justify-between gap-3">
-                    <span class="font-medium">{name}</span>
-                    <span class="text-sm text-blue-300 tabular-nums">{percentage}%</span>
-                  </div>
-                  <div aria-hidden="true" class="h-1.5 rounded-full bg-slate-700">
-                    <div class="h-full rounded-full bg-blue-400" style={`width: ${percentage}%`}></div>
-                  </div>
-                </li>
-              ))}
+            <ul class="flex flex-wrap gap-2">
+              {SKILLS.map(({ name }) => <li class="rounded-md bg-slate-800 px-3 py-2 text-slate-200">{name}</li>)}
+            </ul>
+            <h2 class="mt-8 mb-3 text-xl font-semibold">{TEXTS_GENERAL.footer.resources}</h2>
+            <ul>
+              {EXTERNAL_RESOURCES.map(({ label, href }) => <li><a class="block py-2 text-blue-300 underline underline-offset-4" href={href}>{label}</a></li>)}
             </ul>
           </section>
         </div>
