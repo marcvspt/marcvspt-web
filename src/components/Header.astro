@@ -7,9 +7,9 @@ import SupportMenu from "@/components/SupportMenu.astro";
 import BrandLogo from "@/assets/marcvspt.svg";
 import AdventSecIcon from "@/assets/adventsec.svg";
 
-const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const pathname = `${Astro.url.pathname.replace(/\/+$/, "")}/`;
 const isActivePage = (href: string) =>
-  pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+  pathname === href || (href !== "/" && pathname.startsWith(href));
 const navigationLinkClass =
   "rounded-lg border px-3 py-2 text-sm font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
 const navigationStateClass = (href: string) =>

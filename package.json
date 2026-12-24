@@ -1,16 +1,16 @@
 {
   "name": "marcvspt-web",
   "type": "module",
-  "version": "5.9.0",
+  "version": "5.10.0",
   "license": "GPL-3.0-only",
   "engines": {
     "node": ">=24.0.0"
   },
   "scripts": {
     "check": "astro check",
-    "dev": "astro dev",
+    "dev": "node --env-file-if-exists=.env --import ./astro-dev.mjs ./node_modules/astro/bin/astro.mjs dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "astro preview --config astro.preview.config.mjs",
     "astro": "astro"
   },
   "dependencies": {

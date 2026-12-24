@@ -9,7 +9,7 @@ import { TEXTS_GENERAL } from "@/lib/texts.ts";
 const { code, title, description, backHome } = TEXTS_GENERAL.notFound;
 ---
 
-<BaseLayout title={`${code} · ${title}`} description={description}>
+<BaseLayout noindex title={`${code} · ${title}`} description={description}>
   <Header />
   <main
     id="main-content"

@@ -4,8 +4,10 @@ description: 'El artículo explica qué es un middleware y describe su uso con W
 publishedAt: '2023-05-24'
 readTimeMinutes: 14
 category: 'Pentest'
-tags: [SQLi, HTTP, WebSocet, gRPC, Python3, pip3]
+tags: [SQLi, HTTP, WebSocket, gRPC, Python3, pip3]
 image: './middleware.webp'
+imageAlt: 'El middleware recibe las solicitudes del cliente, las envía al servidor y devuelve las respuestas al cliente.'
+thumbnail: './thumbnail.svg'
 featured: true
 ---
 

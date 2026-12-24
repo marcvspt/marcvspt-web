@@ -1,12 +1,14 @@
 ---
-title: 'Hablemos de la ciberseguridad POST-AI'
-description: 'Un investigador recibe un reporte veinte minutos después de iniciar una revisión. ¿Cuánto trabajo queda del otro lado de esa alerta?'
+title: 'Ciberseguridad defensiva POST-AI'
+description: 'Un modelo tarda veinte minutos en señalar un posible fallo en Firefox. ¿Qué evidencia hace falta para confirmar el riesgo y dar por cerrado un incidente?'
 publishedAt: '2026-12-28'
 draft: false
 readTimeMinutes: 4
 category: 'Ciberseguridad'
 tags: [Ciberseguridad, IA, V8, Firefox, ARTEX]
 image: './v8.svg'
+mobileImage: './mobile.svg'
+thumbnail: './thumbnail.svg'
 imageAlt: 'En seis meses de revisión de V8, BigSleep encontró 45 vulnerabilidades y Fuzzilli encontró 37. Parte de los hallazgos coincide.'
 ---
 

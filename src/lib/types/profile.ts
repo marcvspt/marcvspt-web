@@ -1,7 +1,6 @@
 export interface Skill {
     id: string;
     name: string;
-    percentage: number;
 }
 
 export interface ProfessionalExperienceItem {

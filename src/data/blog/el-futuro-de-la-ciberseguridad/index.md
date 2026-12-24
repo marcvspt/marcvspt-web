@@ -7,6 +7,8 @@ readTimeMinutes: 8
 category: 'Ciberseguridad'
 tags: [Ciberseguridad, Infraestructura, IA, Actualizaciones]
 image: './futuro.svg'
+mobileImage: './mobile.svg'
+thumbnail: './thumbnail.svg'
 imageAlt: 'Calendario de divulgación de Project Zero. El plazo ordinario de 90 días en noviembre de 2026 pasaría a 60 días en febrero de 2027 y a 30 en enero de 2028.'
 ---
 
@@ -16,7 +18,7 @@ Si se reinicia el equipo en ese momento, las cajas se quedan sin conexión. Si s
 
 El ejemplo plantea una decisión que también aparece en hospitales, plantas industriales y oficinas públicas. Una interrupción de diez minutos tiene consecuencias diferentes según se esté procesando una venta, consultando un expediente clínico o supervisando una línea de producción.
 
-El [análisis de incidentes en el mundo y en México](/blog/casi-un-ano-de-cve-en-30-dias-que-esta-pasando/) mostró cuánto puede tardar una organización en corregir el último equipo afectado. En [Hablemos de la ciberseguridad POST-AI](/blog/hablemos-de-la-ciberseguridad-post-ai/) se examinó cómo cambia la detección cuando intervienen agentes de IA. Entre ambos extremos queda una decisión que difícilmente se resuelve desde un laboratorio. ¿En qué momento conviene intervenir en un sistema del que dependen otras personas?
+El [análisis de incidentes en el mundo y en México](/blog/casi-un-ano-de-cve-en-30-dias-que-esta-pasando/) mostró cuánto puede tardar una organización en corregir el último equipo afectado. En [Ciberseguridad defensiva POST-AI](/blog/hablemos-de-la-ciberseguridad-post-ai/) se examinó cómo cambia la detección cuando intervienen agentes de IA. Entre ambos extremos queda una decisión que difícilmente se resuelve desde un laboratorio. ¿En qué momento conviene intervenir en un sistema del que dependen otras personas?
 
 ## Lo que ya tiene fecha
 

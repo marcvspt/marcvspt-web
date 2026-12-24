@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="300" viewBox="0 0 360 300">
+  <rect width="360" height="300" fill="#0b1323"/>
+  <g font-family="Arial, sans-serif" fill="#f8fafc" font-size="18">
+    <text x="20" y="35" font-size="22" font-weight="bold">Plazos de Project Zero</text>
+    <text x="20" y="61" fill="#bdcce0">Del reporte a la divulgación</text>
+    <rect x="16" y="82" width="328" height="48" rx="8" fill="#123c42"/>
+    <rect x="16" y="138" width="328" height="48" rx="8" fill="#193152"/>
+    <rect x="16" y="194" width="328" height="48" rx="8" fill="#193152"/>
+    <text x="30" y="112">13 nov 2026</text>
+    <text x="30" y="168">2 feb 2027</text>
+    <text x="30" y="224">3 ene 2028</text>
+    <g font-size="23" font-weight="bold" text-anchor="end">
+      <text x="330" y="114" fill="#5eead4">90 días</text>
+      <text x="330" y="170" fill="#91b9fa">60 días</text>
+      <text x="330" y="226" fill="#91b9fa">30 días</text>
+    </g>
+    <text x="20" y="278" font-size="16" fill="#bdcce0">Anuncio de noviembre de 2026</text>
+  </g>
+</svg>

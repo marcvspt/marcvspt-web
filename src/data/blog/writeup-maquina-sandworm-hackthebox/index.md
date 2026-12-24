@@ -6,6 +6,7 @@ readTimeMinutes: 35
 category: 'WriteUp'
 tags: [HackTheBox, PGP, GPG, GnuPG, Python, Linux]
 image: './sandworm.webp'
+thumbnail: './thumbnail.svg'
 featured: false
 ---
 

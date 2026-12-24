@@ -1,11 +1,12 @@
 ---
-title: 'Tor Browser Launcher - Solución al error 404 durante la descarga'
-description: 'El artículo explica cómo corregir el error 404 al descargar Tor Browser desde Tor Browser Launcher.'
+title: 'Tor Browser Launcher y el error 404 en Linux'
+description: 'Se explica por qué Tor Browser Launcher devuelve un error 404 en Linux y cómo se instala el lanzador desde el código fuente para recuperar la descarga.'
 publishedAt: '2023-05-04'
 readTimeMinutes: 6
 category: 'Errores'
 tags: [Tor, Web, Linux]
 image: './torbrowser.webp'
+thumbnail: './thumbnail.svg'
 featured: false
 ---
 

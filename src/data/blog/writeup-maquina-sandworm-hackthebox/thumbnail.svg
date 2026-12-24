@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="light" cx="82%" cy="50%" r="75%">
+      <stop stop-color="#5eead4" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.6" fill="#5eead4" opacity=".2"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#0b1428"/>
+  <rect width="640" height="360" fill="url(#light)"/>
+  <rect x="360" width="280" height="360" fill="url(#grid)"/>
+  <path d="M44 101h66" stroke="#5eead4" stroke-width="7"/>
+  <g font-family="Arial, sans-serif">
+    <text x="42" y="185" font-size="58" font-weight="700" fill="#f8fafc">Sandworm</text>
+    <text x="44" y="245" font-size="35" fill="#5eead4">GPG</text>
+  </g>
+  <path transform="translate(425 100)" d="M8 80a32 32 0 1 1 59 17l-5 5 45 45 15-15-10-10 10-10-11-11-10 10-25-25M30 72h8" fill="none" stroke="#5eead4" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

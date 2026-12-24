@@ -1,11 +1,13 @@
 ---
-title: '(Obsoleto) Instalación de LibreWolf en Parrot OS y derivados de Debian'
-description: 'El artículo explica cómo instalar LibreWolf desde su repositorio oficial y corregir la detección del nombre de la distribución en Parrot OS y derivados de Debian.'
+title: 'LibreWolf en Parrot OS y Debian'
+description: 'Guía histórica de instalación de LibreWolf en Parrot OS y derivados de Debian. Se documenta cómo se corregía la detección del nombre de la distribución.'
 publishedAt: '2023-05-03'
 readTimeMinutes: 7
 category: 'Instalación'
 tags: [Web, Debian, Linux]
 image: './librewolf.webp'
+thumbnail: './thumbnail.svg'
+obsolete: true
 featured: false
 ---
 

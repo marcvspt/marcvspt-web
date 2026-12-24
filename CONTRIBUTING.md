@@ -23,7 +23,7 @@ Consulta la [plantilla del README](README.md#crear-y-publicar-un-artículo) y el
 3. Redacta en tercera persona o con construcciones impersonales con «se», también en títulos, descripciones, subtítulos, pasos y textos alternativos. Por ejemplo, «Se comprueba la conexión» o «El servidor responde». Conserva las citas literales, los comandos, el código y las salidas de consola.
 4. Empieza las secciones con `##`. El layout ya presenta el título y la descripción. En guías, explica cómo verificar el resultado. En análisis, enlaza las fuentes junto a las cifras y distingue los datos de las interpretaciones.
 5. Usa rutas relativas como `./portada.webp` para imágenes locales. Incluye `imageAlt` si la portada aporta información y omítelo si es decorativa. Reserva `thumbnail` para otra composición. No amplíes la lista histórica de imágenes para artículos nuevos.
-6. Mantén `draft: true` mientras el texto esté en preparación. Al omitirlo o usar `false`, el artículo entra en el siguiente build incluso con una fecha futura. Revisa este campo antes de abrir el pull request.
+6. Mantén `draft: true` mientras el texto esté en preparación. Para revisarlo usa `pnpm run dev` con `NODE_ENV=development` explícito. Al omitir `draft` o usar `false`, el artículo entra en el primer build a partir de las 00:00 UTC de `publishedAt`. Revisa el resumen `[blog]` del build antes de abrir el pull request.
 
 ## Convenciones del proyecto
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="ink" x2="1" y2="1">
+      <stop stop-color="#0b1428"/><stop offset="1" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#ink)"/>
+  <g fill="none" stroke="#67e8f9" stroke-width="8" stroke-linejoin="round">
+    <path d="M945 133l151 87v174l-151 87-151-87V220z"/>
+    <path d="M870 379V245l75 70 75-70v134" stroke-width="19"/>
+  </g>
+  <g font-family="Arial, sans-serif">
+    <text x="80" y="195" font-size="40" fill="#67e8f9">marcvspt</text>
+    <text x="76" y="340" font-size="112" font-weight="bold" fill="white">Marcvs Pt</text>
+    <text x="80" y="433" font-size="43" fill="#cbd5e1">Ciberseguridad, redes y Linux</text>
+  </g>
+</svg>

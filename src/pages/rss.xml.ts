@@ -16,7 +16,8 @@ export const GET: APIRoute = async (context) => {
         description: SITE_DATA.description,
         site: context.site,
         items: posts.map((post) => ({
-            title: post.data.title,
+            title: post.data.obsolete ? TEXTS_GENERAL.post.obsoleteTitle(post.data.title) : post.data.title,
+            categories: [...new Set([post.data.category, ...post.data.tags])],
             description: post.data.description,
             pubDate: post.data.publishedAt,
             link: getPostUrl(post.id),

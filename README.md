@@ -35,6 +35,18 @@ pnpm run dev
 
 El servidor de desarrollo usa normalmente `http://localhost:4321`; consulta la dirección que muestre la terminal.
 
+### Vista local de borradores y artículos programados
+
+Para verlos en inicio, catálogo, categorías y sus rutas habituales, añade esta línea al archivo `.env` de la raíz y reinicia `pnpm run dev`.
+
+```dotenv
+NODE_ENV=development
+```
+
+También puedes definir `$env:NODE_ENV = 'development'` en PowerShell antes de iniciar el servidor. La variable del proceso prevalece sobre `.env`. Solo el valor exacto `development` habilita la vista editorial. Si falta o tiene otro valor, se muestra el contenido público. El script de desarrollo comprueba el valor antes de que Astro establezca su valor predeterminado. Usa `pnpm run dev` para esta revisión y evita exponer el servidor a otras personas.
+
+Las tarjetas y los artículos llevan la etiqueta «Borrador» o «Programado». Estas páginas usan `noindex` y omiten las acciones de compartir. El RSS, el build y `pnpm run preview` conservan el filtro público. Para volver a la vista pública, elimina la línea de `.env`, quita la variable de la sesión si la definiste (`Remove-Item Env:NODE_ENV`) y reinicia el servidor.
+
 ### Comandos
 
 | Comando | Propósito |
@@ -88,7 +100,7 @@ Si la copia todavía no incluye las dependencias de `check`, el propietario las 
 │   │   │   ├── content.ts   # Artículos publicados y datos de tarjetas
 │   │   │   ├── presentation.ts # URL y formato de fechas y lectura
 │   │   │   └── sort.ts      # Opciones y comparadores del catálogo
-│   │   └── ui/blog-search.ts # Búsqueda, filtros, orden y vista del catálogo
+│   │   └── ui/               # blog-search.ts y article.ts para las interacciones
 │   ├── styles/global.css    # Tailwind, Typography y estilos compartidos
 │   └── content.config.ts   # Colección y esquema del blog
 ├── astro.config.mjs
@@ -107,7 +119,7 @@ El árbol resume los archivos principales. `dist/`, `.astro/`, `.netlify/` y `no
 
 Los textos ajenos al Markdown se centralizan en `src/lib/texts.ts`, dentro de `TEXTS_GENERAL`, agrupados por sección. Incluye textos de interfaz, accesibilidad, metadatos, datos personales y mensajes del navegador. Para cambiarlos o añadirlos, edita ese catálogo e impórtalo mediante `@/lib/texts.ts`. Los textos con parámetros usan funciones, como `TEXTS_GENERAL.post.readTime(minutes)`.
 
-Las URL e identificadores viven en `src/lib/navigation.ts` y `src/lib/links.ts`; las habilidades y experiencia, en `src/lib/profile.ts`. Los enlaces usan el contrato `id`, `label`, `href`; los metadatos de página usan `title`, `description`. Los iconos sociales se seleccionan mediante un `id` estable, independiente de su etiqueta. Los porcentajes son números (`percentage`), y el símbolo `%` se añade al renderizar. En la experiencia, usa `occupation` y añade `href` si hay un sitio que enlazar.
+Las URL e identificadores viven en `src/lib/navigation.ts` y `src/lib/links.ts`; las habilidades y experiencia, en `src/lib/profile.ts`. Los enlaces usan el contrato `id`, `label`, `href`; los metadatos de página usan `title`, `description`. Los iconos sociales se seleccionan mediante un `id` estable, independiente de su etiqueta. Las habilidades se muestran por nombre. `EXPERIENCE_START` fija el mes de inicio de la experiencia continua para calcular los años completos en UTC. En la experiencia, usa `occupation` y añade `href` si hay un sitio que enlazar.
 
 `SITE_LOCALE` en `src/lib/site.ts` reúne el idioma del HTML y RSS y la configuración regional de fechas y búsqueda. Las fechas editoriales se muestran en UTC para conservar su día. Todavía no hay selección de idioma ni rutas por idioma. El contenido y frontmatter de los artículos siguen en Markdown y quedan fuera del catálogo. Los tipos del blog derivan de la colección, según el patrón de [colecciones de Astro](https://docs.astro.build/en/guides/content-collections/).
 
@@ -167,12 +179,14 @@ El esquema se define en [src/content.config.ts](src/content.config.ts).
 | `category` | Texto | Sí | Categoría usada en tarjetas y filtros |
 | `tags` | Lista de textos | No | Etiquetas; por defecto `[]` |
 | `image` | Imagen local | Sí | Ruta relativa a la portada del artículo |
+| `mobileImage` | SVG local | No | Versión de una portada SVG para pantallas de hasta 639 px |
 | `imageAlt` | Texto | No | Describe la información de la portada, por ejemplo los valores de una gráfica. Omítelo si es decorativa |
+| `obsolete` | Booleano | No | Muestra un aviso de contenido obsoleto y marca el título del RSS y de la pestaña |
 | `thumbnail` | Imagen local | No | Usa otra composición en las tarjetas. Por defecto se usa la portada |
 | `featured` | Booleano | No | Destacar en la portada; por defecto `false` |
 | `draft` | Booleano | No | Excluir de la publicación; por defecto `false` |
 
-Cada valor distinto de `category` crea un filtro. Revisa las categorías existentes y respeta su ortografía. Ordena las etiquetas por relevancia. El catálogo muestra las dos primeras y busca en todas.
+Cada valor distinto de `category` crea un filtro. Revisa las categorías existentes y respeta su ortografía. Ordena las etiquetas por relevancia. El catálogo muestra hasta dos distintas de la categoría y busca en todas.
 
 ### Portada e imágenes del cuerpo
 
@@ -180,23 +194,32 @@ Respeta las mayúsculas en las rutas relativas. Para las capturas con texto pequ
 
 ```yaml
 image: './flujo-ssh.svg'
+mobileImage: './flujo-ssh-movil.svg'
 imageAlt: 'El firewall permite el acceso SSH desde la red de administración y bloquea las demás redes.'
 ```
 
+Usa `mobileImage` para reorganizar diagramas y gráficas sin perder datos en pantallas pequeñas. Conserva los mismos valores y fuentes en ambos SVG y comprueba que `imageAlt` sea válido para las dos versiones. Con una portada rasterizada se usan las variantes de `Picture`. La imagen social se genera independientemente de la versión móvil.
+
+En los bloques de código indica un lenguaje que Shiki reconozca. Por ejemplo, usa `apache`, `nginx` o `ini` según el formato y `text` para texto sin resaltado. Evita la etiqueta genérica `conf`.
+
 Cada imagen del cuerpo lleva su propio texto alternativo en Markdown. Si se cita una figura externa, enlaza la fuente y comprueba que la imagen siga accesible.
 
-Astro valida las imágenes del frontmatter con `image()` y genera las variantes durante el build con Sharp. El adaptador usa `netlify({ imageCDN: false })` para que también estén disponibles en la vista previa local. Las tarjetas usan WebP y las portadas usan AVIF con respaldo WebP y carga prioritaria. Los metadatos sociales usan un JPEG de hasta 1200 px de ancho sin recorte. Los SVG conservan su formato en los tres casos. No hace falta exportar miniaturas por tamaño.
+Astro valida las imágenes del frontmatter con `image()` y genera las variantes durante el build con Sharp. El adaptador usa `netlify({ imageCDN: false })` para que también estén disponibles en la vista previa local. Las tarjetas usan WebP y las portadas usan AVIF con respaldo WebP y carga prioritaria. Los metadatos sociales usan un JPEG de hasta 1200 px de ancho sin recorte. En la web se conservan los SVG. Para redes sociales se rasterizan durante el build mediante `image.dangerouslyProcessSVG`. Solo se deben importar SVG locales de confianza tras revisar su contenido. No se han autorizado dominios de imágenes remotas.
+
+Para las tarjetas, crea una composición 16:9 con un motivo reconocible, buen contraste y poco texto. Comprueba su legibilidad a 300 px. Si la portada contiene una gráfica detallada, conserva las cifras y fuentes en el artículo y resume el tema en `thumbnail`. Las portadas decorativas de menos de 600 px usan la miniatura para redes si existe. Las páginas generales usan las imágenes `src/assets/social-*.svg` de 1200 × 630.
+
+El índice aparece a partir de tres encabezados de nivel 2. Con JavaScript se pueden ampliar las imágenes con texto alternativo que no sean enlaces, copiar código y compartir la dirección canónica. El final enlaza artículos contiguos y hasta tres relacionados por categoría y etiquetas.
 
 Reserva `public/` para URL fijas y `src/assets/` para recursos compartidos. Al terminar el build, [legacy-blog-images.mjs](legacy-blog-images.mjs) copia los originales de su lista a las rutas históricas sin consultar `draft`. Si cambias un archivo de esa lista, revisa su ruta de origen y las redirecciones de miniaturas en [public/_redirects](public/_redirects). Deja los artículos nuevos fuera de ambos archivos.
 
 ### Borradores y publicación
 
-- Usa `draft: true` mientras preparas el artículo. Los borradores no aparecen en la portada, el catálogo, las rutas de artículos, el RSS ni el sitemap; tampoco tienen una página de previsualización en desarrollo.
-- Para revisar la página localmente con `pnpm run dev`, cambia temporalmente a `draft: false`. Restablece `draft: true` antes de compartir el cambio si el artículo sigue en preparación.
-- Para publicar, cambia a `draft: false` u omite el campo. **Una fecha futura en `publishedAt` no programa la publicación.** El siguiente build incluirá el artículo.
+- Usa `draft: true` mientras preparas el artículo. Para revisarlo sin cambiar su estado ni su fecha, usa la [vista local de borradores y artículos programados](#vista-local-de-borradores-y-artículos-programados).
+- Para publicar, cambia a `draft: false` u omite el campo. El artículo se incluye en el primer build iniciado a partir de las 00:00 UTC de `publishedAt`. Hasta entonces queda fuera del inicio, las rutas, el catálogo, el RSS y el sitemap. Una web estática requiere un nuevo despliegue para reflejar el cambio. La fecha de corte se fija al cargar el módulo, por lo que puede hacer falta reiniciar el servidor local al cambiar el día.
 - Los archivos cuyo nombre empieza por `_` quedan fuera de la colección por el patrón del loader.
 - Usa `featured: true` para marcar un artículo como destacado. La portada muestra hasta tres recientes por fecha de publicación y hasta tres destacados adicionales que no aparezcan entre los recientes.
-- Para una actualización, puedes añadir `updatedAt: '2026-10-02'`. El orden del blog y la fecha de publicación del RSS siguen usando `publishedAt`.
+- Durante el build, la línea `[blog]` muestra cuántos artículos están publicados, programados y en borrador, además de la próxima fecha programada si existe. Un borrador con fecha futura solo cuenta como borrador. El resumen no confirma el despliegue en Netlify.
+- Para una actualización, puedes añadir `updatedAt: '2026-10-02'`. El orden del blog y la fecha de publicación del RSS siguen usando `publishedAt`. Ambas fechas deben ser fechas válidas entre comillas en formato `YYYY-MM-DD`, sin hora ni zona horaria.
 
 Publicar o actualizar contenido requiere generar y desplegar de nuevo el sitio.
 
@@ -206,7 +229,7 @@ Publicar o actualizar contenido requiere generar y desplegar de nuevo el sitio.
 
 - En `TEXTS_GENERAL.pages`, usa `label` para el menú y `title` para el título descriptivo de la página. En `src/lib/profile.ts`, el orden de `PROFESSIONAL_EXPERIENCE` determina el orden de la trayectoria en la página personal.
 - Cambia el dominio únicamente en la propiedad `site` de `astro.config.mjs`. Las canónicas usan `Astro.site`, y los endpoints de RSS y robots obtienen el dominio del contexto de Astro. Mantén esta propiedad configurada para generar también el sitemap; `SITE_DATA` contiene el nombre y la descripción, sin duplicar el dominio.
-- `src/lib/blog/content.ts` centraliza el filtro de borradores, el orden por fecha de publicación y los datos de tarjetas. `src/lib/blog/presentation.ts` construye URL y formatea fechas y tiempos de lectura; las fechas visibles se muestran en español de México usando UTC. El catálogo ordena y calcula promedios directamente desde `readTimeMinutes`, sin extraer números de textos.
+- `src/lib/blog/content.ts` centraliza el filtro de borradores y fechas futuras, el orden por fecha de publicación y los datos de tarjetas. `src/lib/blog/presentation.ts` construye URL y formatea fechas y tiempos de lectura; las fechas visibles se muestran en español de México usando UTC. El catálogo ordena y calcula promedios directamente desde `readTimeMinutes`, sin extraer números de textos.
 
 ### Imports, estilos y navegación
 
@@ -218,9 +241,13 @@ La fuente `font-sans` usa el subconjunto latino de Inter servido desde `public/f
 
 El logo completo está en `src/assets/marcvspt.svg` y el icono independiente en `src/assets/marcvspt-icon.svg`. `BaseLayout.astro` importa el icono con `?url&no-inline` para usarlo como favicon: el build genera un archivo SVG con una URL que cambia al modificar su contenido, evitando reutilizar un favicon anterior en caché. `public/favicon.svg` conserva una copia para la ruta antigua; el HTML nuevo utiliza el icono importado. Los cambios requieren un nuevo build y despliegue.
 
-El layout incluye `ClientRouter` y un enlace de teclado al contenido principal de cada página. El menú móvil se abre con `details` y `summary`. El cierre con Escape, el buscador y el botón para copiar enlaces de artículos se inicializan con `astro:page-load` y limpian sus eventos antes de reemplazar la página. El buscador consulta título, descripción, categoría y etiquetas sin exigir tildes. Conserva categoría, búsqueda, orden y vista durante la navegación dentro de la sesión de la página. Las opciones de orden se definen en `src/lib/blog/sort.ts`.
+El layout incluye `ClientRouter` y un enlace de teclado al contenido principal de cada página. El menú móvil se abre con `details` y `summary`. El cierre con Escape, el buscador y el botón para copiar enlaces de artículos se inicializan con `astro:page-load` y limpian sus eventos antes de reemplazar la página. El buscador consulta título, descripción, categoría y etiquetas sin exigir tildes. Los parámetros `category`, `q`, `sort`, `view` y `page` permiten compartir el estado del catálogo y recuperarlo al volver con el navegador. Con JavaScript se muestran lotes de 18 resultados. Sin JavaScript se ve el catálogo completo. Las categorías con tres o más artículos publicados tienen archivo estático en `/blog/category/<slug>/`. Las opciones de orden se definen en `src/lib/blog/sort.ts`.
 
 ## RSS, sitemap y SEO
+
+Antes de generar el sitemap, [blog-build.mjs](blog-build.mjs) revisa el HTML de inicio, perfil y blog. Avisa si faltan títulos o descripciones, si se repiten entre páginas, si hay más o menos de un `h1` o si faltan la imagen social absoluta, la fecha del artículo o el atributo `alt`. También comprueba las rutas relativas que empiezan por `/blog/` y compara la canónica con la URL del JSON-LD y la última miga de pan de cada artículo. Estas comprobaciones locales no evalúan los enlaces externos, la calidad del texto alternativo ni la elegibilidad para resultados enriquecidos.
+
+El sitemap toma `lastmod` de la fecha de actualización del artículo y, si no existe, de su fecha de publicación. Al cambiar sustancialmente el contenido, actualiza `updatedAt`. Las páginas generales no reciben una fecha artificial de compilación.
 
 | Ruta | Origen | Comportamiento |
 | --- | --- | --- |
@@ -232,7 +259,7 @@ El índice referencia archivos como `/sitemap-0.xml`. Las rutas de los artículo
 
 `BaseLayout.astro` anuncia el sitemap y el RSS en el HTML para que los lectores de feeds puedan descubrir `/rss.xml`. Genera por defecto una URL canónica para cada página, incluidos los artículos, a partir del dominio y la ruta, sin parámetros de búsqueda. También permite indicar una canónica explícita mediante la prop `canonical`.
 
-El layout publica metadatos Open Graph para compartir enlaces. Los artículos usan su portada y añaden datos estructurados `BlogPosting` con autor, categoría y fechas. Si se proporciona `imageAlt`, se usa en la portada y en `og:image:alt`. Las miniaturas de las tarjetas son decorativas.
+La página 404 usa `noindex` y omite la canónica. Inicio, perfil y catálogo usan respectivamente `WebSite`, `ProfilePage` y `CollectionPage`. Los artículos incluyen `BreadcrumbList`. El layout publica metadatos Open Graph para compartir enlaces. Los artículos usan su portada y añaden datos estructurados `BlogPosting` con autor, categoría y fechas. Si se proporciona `imageAlt`, se usa en la portada y en `og:image:alt`. Las miniaturas de las tarjetas son decorativas.
 
 Para modificar estas salidas, cambia los archivos de origen o la configuración y vuelve a generar el sitio. No edites los XML ni `robots.txt` dentro de `dist/`.
 
@@ -253,7 +280,15 @@ En la configuración del proyecto en Netlify, usa:
 | Directorio de publicación | `dist` |
 | Node.js | Compatible con `engines.node` de `package.json` |
 
-El preview sirve para revisar el build local; el despliegue se realiza desde el flujo configurado en Netlify.
+`pnpm run preview` usa [astro.preview.config.mjs](astro.preview.config.mjs) para servir los archivos estáticos de `dist/` con Astro. El adaptador de Netlify no admite `astro preview` directamente. Esta vista local no ejecuta funciones de Netlify ni reproduce sus reglas de cabeceras y redirecciones. El build y el despliegue conservan `astro.config.mjs` con el adaptador de Netlify.
+
+### Reconstrucción diaria opcional
+
+La función [publish-scheduled.mjs](netlify/functions/publish-scheduled.mjs) está programada a las 00:10 UTC. Sin `BLOG_DAILY_BUILD_HOOK` termina sin pedir un build. Para activarla se crea un [build hook de Netlify](https://docs.netlify.com/build/configure-builds/build-hooks/) de la rama de producción y se guarda su URL como variable privada `BLOG_DAILY_BUILD_HOOK` de Functions en producción. No se incluye la URL en el repositorio. Se debe desplegar de nuevo después de configurar o retirar la variable.
+
+Al activarla se solicita una compilación diaria, incluso sin novedades. Consume cuota y puede publicar otros cambios de la rama seleccionada. Revisa el historial de [funciones programadas](https://docs.netlify.com/build/functions/scheduled-functions/) y de despliegues. Sin automatización se puede hacer un despliegue normal al llegar la fecha.
+
+`public/_headers` establece caché prolongada para `/_astro/` y la fuente versionada. Al sustituir la fuente, cambia el nombre del archivo y actualiza la regla de caché, la URL de `@font-face` en `src/styles/global.css` y la precarga de `src/layouts/BaseLayout.astro`.
 
 ### Validación manual
 
@@ -262,7 +297,9 @@ Después del build, comprueba en el preview:
 - Inicio, página personal, catálogo y artículos publicados.
 - Menú móvil al navegar entre páginas, apertura con y sin JavaScript, cierre con Escape y devolución del foco al control de apertura.
 - Búsqueda con y sin tildes, filtros combinados, orden, lista y cuadrícula, regreso al catálogo desde un artículo y estado sin resultados.
-- Fechas, etiquetas, destacados y exclusión de borradores.
+- Fechas, etiquetas, destacados, avisos de obsolescencia y exclusión de borradores y publicaciones futuras.
+- Miniaturas en cuadrícula y lista, visor con teclado y Escape, índice, enlaces de sección, copia de código y navegación entre artículos.
+- Contraste, zoom, movimiento reducido, tablas en móvil, archivo por tema y restauración de filtros desde la URL.
 - `/rss.xml`, `/robots.txt`, `/sitemap-index.xml` y los XML referenciados por el índice.
 - URL canónicas, etiquetas Open Graph y JSON-LD `BlogPosting` en el HTML correspondiente.
 

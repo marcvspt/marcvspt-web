@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="290" viewBox="0 0 360 290">
+  <rect width="360" height="290" fill="#0b1323"/>
+  <g font-family="Arial, sans-serif" fill="#f8fafc" font-size="19">
+    <text x="20" y="35" font-size="22" font-weight="bold">Vulnerabilidades en V8</text>
+    <text x="20" y="61" fill="#bdcce0">Seis meses de análisis</text>
+    <text x="20" y="101">BigSleep</text>
+    <text x="340" y="101" text-anchor="end" font-weight="bold">45</text>
+    <rect x="20" y="113" width="320" height="22" rx="4" fill="#5eead4"/>
+    <text x="20" y="173">Fuzzilli</text>
+    <text x="340" y="173" text-anchor="end" font-weight="bold">37</text>
+    <rect x="20" y="185" width="263.1" height="22" rx="4" fill="#91b9fa"/>
+    <g font-size="16" fill="#bdcce0">
+      <text x="20" y="243">Parte de los hallazgos coincide.</text>
+      <text x="20" y="267">Google Project Zero · Octubre de 2026</text>
+    </g>
+  </g>
+</svg>

@@ -1,11 +1,13 @@
 ---
 title: 'Qtile - Instalación con pip3 y configuración'
-description: 'El artículo explica cómo instalar y configurar el gestor de ventanas Qtile con pip3 en sistemas basados en Debian.'
+description: 'Se describe la instalación de Qtile con pip3 en sistemas basados en Debian y la configuración del gestor de ventanas.'
 publishedAt: '2022-08-18'
 readTimeMinutes: 5
 category: 'Instalación'
 tags: [Python3, pip3, Debian, Linux]
 image: './customized.webp'
+imageAlt: 'El escritorio de Qtile muestra los espacios de trabajo a la izquierda y los indicadores de red, fecha y hora a la derecha de la barra superior.'
+thumbnail: './thumbnail.svg'
 featured: false
 ---
 
@@ -30,7 +32,7 @@ sudo pip3 install xcffib qtile psutil cairocffi
 
 La documentación muestra cómo instalar este gestor con pip desde **PyPI** o desde el código fuente en **GitHub**. Sin embargo, la instalación no crea el archivo `qtile.desktop` en `/usr/share/xsessions`. Este archivo se puede crear manualmente.
 
-```conf
+```ini
 [Desktop Entry]
 Name=Qtile
 Comment=Qtile Session

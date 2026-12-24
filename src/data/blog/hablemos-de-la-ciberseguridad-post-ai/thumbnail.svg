@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="light" cx="82%" cy="50%" r="75%">
+      <stop stop-color="#93c5fd" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#93c5fd" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.6" fill="#93c5fd" opacity=".2"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#0b1428"/>
+  <rect width="640" height="360" fill="url(#light)"/>
+  <rect x="360" width="280" height="360" fill="url(#grid)"/>
+  <path d="M44 101h66" stroke="#93c5fd" stroke-width="7"/>
+  <g font-family="Arial, sans-serif">
+    <text x="42" y="185" font-size="58" font-weight="700" fill="#f8fafc">V8</text>
+    <text x="44" y="245" font-size="35" fill="#93c5fd">BigSleep · Fuzzilli</text>
+  </g>
+  <path transform="translate(425 100)" d="M69 13a55 55 0 1 0 .1 0M108 108l40 40M52 49 34 68l18 19m34-38 18 19-18 19" fill="none" stroke="#93c5fd" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

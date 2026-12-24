@@ -6,6 +6,7 @@ readTimeMinutes: 5
 category: 'Errores'
 tags: [Python2, pip2, Linux, Windows]
 image: './Windows-Exploit-Suggester.webp'
+thumbnail: './thumbnail.svg'
 featured: false
 ---
 
