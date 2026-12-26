@@ -56,30 +56,42 @@ Las tarjetas y los artículos llevan la etiqueta «Borrador» o «Programado». 
 | `pnpm run check` | Comprobar tipos y diagnósticos de archivos Astro y TypeScript |
 | `pnpm run test` | Probar el filtro de publicación y la vista editorial con Node.js 24 |
 | `pnpm run build` | Generar la salida de producción en `dist/` |
-| `pnpm run test:site` | Revisar el último build, incluidos enlaces internos, accesibilidad básica, RSS, sitemap, JSON-LD e imágenes sociales |
+| `pnpm run test:site` | Revisar el HTML de `dist/`, enlaces internos y de compartir, accesibilidad básica, RSS, sitemap, JSON-LD e imágenes sociales |
+| `pnpm audit --audit-level high` | Revisar las dependencias con el mismo umbral de gravedad que la integración continua |
 | `pnpm run preview` | Revisar localmente el último build; requiere generarlo primero |
 | `pnpm run astro --help` | Consultar los comandos de la CLI de Astro |
 
 ### Validación de cambios
 
-Desde la raíz se ejecutan, en orden, `pnpm run test`, `pnpm run check`, `pnpm run build` y `pnpm run test:site`. GitHub Actions repite la secuencia en cada push y pull request con Node.js 24, pnpm 12.30.1 e instalación con el lockfile congelado. También ejecuta `pnpm audit --audit-level high`. Un hallazgo alto o crítico bloquea la validación. El flujo carece de pasos de despliegue.
+Desde la raíz, ejecuta los comandos en este orden. Si falla un paso, corrígelo antes de continuar para evitar revisar una compilación anterior.
+
+```sh
+pnpm run test
+pnpm run check
+pnpm run build
+pnpm run test:site
+```
+
+[GitHub Actions](.github/workflows/ci.yml) repite la secuencia en cada push y pull request con Node.js 24, pnpm 12.30.1 e instalación con el lockfile congelado. También ejecuta `pnpm audit --audit-level high`. Un hallazgo alto o crítico bloquea la validación. El despliegue se gestiona en Netlify.
 
 Las comprobaciones de HTML detectan errores en los patrones de marcado del proyecto. Se complementan con revisión manual de teclado, contraste, zoom, visor y lectura en móvil. Las pruebas de enlaces se limitan al sitio y a los destinos históricos incluidos en el build. La respuesta HTTP de las redirecciones se comprueba en Netlify.
-
-El servicio local `image-service.mjs` delega en Sharp y conserva el WebP simple original cuando la recodificación aumenta el peso sin cambiar dimensiones, posición ni fondo. Las conversiones de formato, incluidos los JPEG sociales, y los cambios de tamaño se evalúan por separado. En artículos con índice, las pantallas de 1536 px en adelante muestran navegación lateral. En anchos menores se conserva el desplegable.
 
 La [revisión del blog](docs/revision-blog.md) recoge criterios de vigencia, temas de búsqueda y comprobaciones de producción.
 
 **Trabajo con agentes:** el propietario ejecuta todos los comandos de pnpm y las instalaciones. Los agentes indican qué ejecutar y para qué, sin usar otras herramientas para eludir esa regla. Las instrucciones completas están en [AGENTS.md](AGENTS.md).
 
-Si la copia todavía no incluye las dependencias de `check`, el propietario las añade desde la raíz con `pnpm add -D -E @astrojs/check@0.9.12 typescript@5.9.2`. Esto actualiza el manifiesto y el lockfile.
+Si `check` indica que falta `@astrojs/check` o `typescript`, comprueba que ambas figuren en las `devDependencies` de [package.json](package.json) y ejecuta `pnpm install --frozen-lockfile` desde la raíz para restaurar las versiones del proyecto.
 
 ## Estructura del proyecto
 
 ```text
 .
+├── .github/workflows/ci.yml # Validación de cambios
+├── docs/revision-blog.md    # Revisión editorial y técnica
+├── netlify/functions/publish-scheduled.mjs # Reconstrucción diaria opcional
 ├── public/                  # Archivos públicos servidos sin transformación
 │   ├── favicon.svg
+│   ├── _headers             # Caché de recursos en Netlify
 │   ├── _redirects           # Miniaturas históricas en Netlify
 │   ├── fonts/               # Inter y su licencia
 │   └── img/                 # Recursos con URL pública fija
@@ -96,7 +108,9 @@ Si la copia todavía no incluye las dependencias de `check`, el propietario las 
 │   ├── pages/               # Rutas del sitio
 │   │   ├── index.astro
 │   │   ├── about.astro
+│   │   ├── 404.astro
 │   │   ├── blog/
+│   │   │   ├── category/[category].astro
 │   │   │   ├── index.astro
 │   │   │   └── [...slug].astro
 │   │   ├── robots.txt.ts
@@ -110,12 +124,20 @@ Si la copia todavía no incluye las dependencias de `check`, el propietario las 
 │   │   ├── types/           # Contratos de sitio, perfil y blog
 │   │   ├── blog/
 │   │   │   ├── content.ts   # Artículos publicados y datos de tarjetas
+│   │   │   ├── publication.ts # Estados, fecha de corte y vista editorial
 │   │   │   ├── presentation.ts # URL y formato de fechas y lectura
 │   │   │   └── sort.ts      # Opciones y comparadores del catálogo
 │   │   └── ui/               # blog-search.ts y article.ts para las interacciones
 │   ├── styles/global.css    # Tailwind, Typography y estilos compartidos
 │   └── content.config.ts   # Colección y esquema del blog
+├── tests/
+│   ├── publication.test.mjs # Filtros de publicación
+│   └── site.test.mjs        # Comprobaciones sobre dist/
+├── astro-dev.mjs            # Detecta NODE_ENV explícito antes de iniciar Astro
 ├── astro.config.mjs
+├── astro.preview.config.mjs # Vista previa estática
+├── blog-build.mjs           # Avisos del HTML y fechas del sitemap
+├── image-service.mjs        # Optimización local con Sharp
 ├── legacy-blog-images.mjs   # Compatibilidad con URL históricas
 ├── tsconfig.json
 ├── package.json
@@ -175,7 +197,7 @@ Se compara el puerto del servicio SSH con los puertos de destino de las reglas d
 - **Análisis.** Enlaza la fuente junto al dato. Aclara qué mide cada cifra, a qué periodo corresponde y qué limitaciones tiene la comparación. Distingue los hechos documentados de las hipótesis y predicciones.
 - **Enlaces internos.** Usa texto descriptivo y la ruta publicada, por ejemplo `[reglas del firewall](/blog/configurar-firewall-linux/)`. Comprueba que el destino también esté publicado.
 
-Como ejemplos de redacción, consulta el [análisis de cifras de CVE](src/data/blog/casi-un-ano-de-cve-en-30-dias-que-pasa-en-el-mundo-y-en-mexico/index.md) y el [caso de una sucursal con un solo firewall](src/data/blog/el-parche-salio-el-lunes-el-firewall-no-puede-esperar-al-domingo/index.md).
+Como ejemplos de redacción, consulta el [análisis de cifras de CVE](src/data/blog/casi-un-ano-de-cve-en-30-dias-que-esta-pasando/index.md) y la [guía para desplegar Astro en Dokploy](src/data/blog/desplegar-proyecto-astro-dokploy/index.md).
 
 ### Frontmatter
 
@@ -193,7 +215,7 @@ El esquema se define en [src/content.config.ts](src/content.config.ts).
 | `image` | Imagen local | Sí | Ruta relativa a la portada del artículo |
 | `mobileImage` | SVG local | No | Versión de una portada SVG para pantallas de hasta 639 px |
 | `imageAlt` | Texto | No | Describe la información de la portada, por ejemplo los valores de una gráfica. Omítelo si es decorativa |
-| `obsolete` | Booleano | No | Muestra un aviso de contenido obsoleto y marca el título del RSS y de la pestaña |
+| `obsolete` | Booleano | No | Muestra un aviso y marca el título en la pestaña, el RSS y las tarjetas sociales |
 | `thumbnail` | Imagen local | No | Usa otra composición en las tarjetas. Por defecto se usa la portada |
 | `featured` | Booleano | No | Destacar en la portada; por defecto `false` |
 | `draft` | Booleano | No | Excluir de la publicación; por defecto `false` |
@@ -220,11 +242,15 @@ Astro valida las imágenes del frontmatter con `image()` y genera las variantes 
 
 Para las tarjetas, crea una composición 16:9 con un motivo reconocible, buen contraste y poco texto. Comprueba su legibilidad a 300 px. Si sirve también de portada decorativa, usa un único SVG de 1200 × 675 en `image` y omite `thumbnail`. Si la portada contiene una gráfica detallada, conserva las cifras y fuentes en el artículo y resume el tema en `thumbnail`. Las portadas decorativas de menos de 600 px usan la miniatura para redes si existe. Las páginas generales usan las imágenes `src/assets/social-*.svg` de 1200 × 630.
 
-El catálogo y los archivos de categoría incluyen una lista ordenada de artículos en el JSON-LD. Los listados con contenido inédito en la vista editorial llevan `noindex` y omiten ese JSON-LD. Los títulos compartidos en redes conservan la indicación de obsolescencia.
-
-El índice aparece a partir de tres encabezados de nivel 2. Los artículos publicados incluyen enlaces para compartir la URL canónica en X, Facebook y LinkedIn sin JavaScript. Con JavaScript se pueden ampliar las imágenes con texto alternativo que no sean enlaces, copiar código, copiar la dirección y abrir el menú de compartir del dispositivo cuando esté disponible. El final enlaza artículos contiguos y hasta tres relacionados por categoría y etiquetas.
+El [servicio de imágenes](image-service.mjs) conserva el WebP simple original si la recodificación pesa más, las dimensiones coinciden y no se solicitó posición ni fondo. Esta comparación excluye los WebP extendidos, los cambios de tamaño y las conversiones de formato. Para evaluar el peso, compara las variantes del mismo ancho en `dist/_astro/` y revisa qué archivo descarga el navegador.
 
 Reserva `public/` para URL fijas y `src/assets/` para recursos compartidos. Al terminar el build, [legacy-blog-images.mjs](legacy-blog-images.mjs) copia los originales de su lista a las rutas históricas sin consultar `draft`. Si cambias un archivo de esa lista, revisa su ruta de origen y las redirecciones de miniaturas en [public/_redirects](public/_redirects). Deja los artículos nuevos fuera de ambos archivos.
+
+### Lectura y navegación
+
+El índice aparece a partir de tres encabezados de nivel 2. Desde 1536 px se muestra en un lateral y resalta la sección activa. En pantallas más estrechas se usa un desplegable con un enlace «Volver al índice» al final del texto. Con JavaScript se pueden copiar bloques de código y ampliar imágenes con texto alternativo que no estén dentro de un enlace o botón.
+
+La categoría enlaza a su archivo cuando reúne tres publicaciones. En los demás casos abre el catálogo filtrado. Los enlaces al artículo anterior, al siguiente y a los tres relacionados como máximo solo apuntan a publicaciones públicas. Las recomendaciones consideran la categoría y dan más peso a las etiquetas menos frecuentes.
 
 ### Borradores y publicación
 
@@ -273,9 +299,25 @@ El índice referencia archivos como `/sitemap-0.xml`. Las rutas de los artículo
 
 `BaseLayout.astro` anuncia el sitemap y el RSS en el HTML para que los lectores de feeds puedan descubrir `/rss.xml`. Genera por defecto una URL canónica para cada página, incluidos los artículos, a partir del dominio y la ruta, sin parámetros de búsqueda. También permite indicar una canónica explícita mediante la prop `canonical`.
 
-La página 404 usa `noindex` y omite la canónica. Inicio, perfil y catálogo usan respectivamente `WebSite`, `ProfilePage` y `CollectionPage`. Los artículos incluyen `BreadcrumbList`. El layout publica metadatos Open Graph para compartir enlaces. Los artículos usan su portada y añaden datos estructurados `BlogPosting` con autor, categoría y fechas. Si se proporciona `imageAlt`, se usa en la portada y en `og:image:alt`. Las miniaturas de las tarjetas son decorativas.
+La página 404 usa `noindex` y omite la canónica. Inicio y perfil usan `WebSite` y `ProfilePage`. El catálogo y las categorías usan `CollectionPage` con un `ItemList` en el orden inicial de las tarjetas. Si incluyen inéditos en la vista editorial, llevan `noindex` y omiten el JSON-LD. Los artículos públicos incluyen `BlogPosting` con autor, categoría, etiquetas, imagen y fechas, además de `BreadcrumbList` para las migas de pan.
 
 Para modificar estas salidas, cambia los archivos de origen o la configuración y vuelve a generar el sitio. No edites los XML ni `robots.txt` dentro de `dist/`.
+
+### Open Graph y botones para compartir
+
+[BaseLayout.astro](src/layouts/BaseLayout.astro) genera los metadatos Open Graph y la tarjeta de X (`summary_large_image`). Ambos usan el mismo título, descripción y JPEG con URL absoluta. Open Graph incluye las dimensiones y el tipo de imagen. Si el artículo tiene `imageAlt`, se publica en `og:image:alt` y `twitter:image:alt`.
+
+Al final de cada artículo publicado, [BlogPostLayout.astro](src/layouts/BlogPostLayout.astro) muestra tres enlaces que funcionan sin JavaScript. Cada enlace abre el formulario de la red en otra pestaña y deja la publicación en manos del lector.
+
+| Acción | Datos enviados al abrir el enlace |
+| --- | --- |
+| X | Título del artículo y URL canónica |
+| Facebook | URL canónica en el parámetro `u` |
+| LinkedIn | URL canónica en el parámetro `url` |
+
+Los destinos se definen en `getArticleShareLinks` de [links.ts](src/lib/links.ts) y las etiquetas en [texts.ts](src/lib/texts.ts). [article.ts](src/lib/ui/article.ts) activa «Copiar enlace» y, si el navegador admite `navigator.share`, el menú nativo de compartir. Los borradores y artículos programados omiten el panel completo.
+
+Incluso desde `localhost`, los botones apuntan al dominio público configurado en `astro.config.mjs`. Para revisar una portada nueva antes del despliegue, busca la ruta de `og:image` en el HTML y abre esa ruta en el servidor de vista previa. Las redes solo podrán consultar la nueva versión cuando la página y el JPEG estén disponibles públicamente.
 
 ## Build y despliegue
 
@@ -315,7 +357,10 @@ Después del build, comprueba en el preview:
 - Miniaturas en cuadrícula y lista, visor con teclado y Escape, índice, enlaces de sección, copia de código y navegación entre artículos.
 - Contraste, zoom, movimiento reducido, tablas en móvil, archivo por tema y restauración de filtros desde la URL.
 - `/rss.xml`, `/robots.txt`, `/sitemap-index.xml` y los XML referenciados por el índice.
-- URL canónicas, etiquetas Open Graph y JSON-LD `BlogPosting` en el HTML correspondiente.
+- URL canónicas, etiquetas Open Graph y de X, y JSON-LD de artículos y listados.
+- Botones de X, Facebook y LinkedIn con y sin JavaScript. Comprueba el destino sin publicar y verifica que «Copiar enlace» omita parámetros y fragmentos.
+
+Tras el despliegue, comprueba la URL pública en la [prueba de resultados enriquecidos de Google](https://search.google.com/test/rich-results) y revisa las vistas previas sociales. `pnpm run test:site` compara los enlaces de las tres redes con la canónica y `og:url`. La indexación y el rendimiento de búsqueda se consultan por separado en Search Console.
 
 Estas comprobaciones las ejecuta el propietario. Generar el build no sustituye la revisión de las interacciones en el navegador.
 
