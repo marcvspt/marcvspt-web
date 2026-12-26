@@ -11,6 +11,7 @@ interface PostLink {
 }
 
 export interface PostNavigation {
+    archive?: string;
     older?: PostLink;
     newer?: PostLink;
     related: PostLink[];

@@ -8,6 +8,9 @@ import { SITE_DATA } from '@/lib/site.ts';
 import { publicationStatus } from '@/lib/blog/content.ts';
 import { getPostUrl, formatPostDate, formatReadTime } from '@/lib/blog/presentation.ts';
 import { SITE_PAGES } from '@/lib/navigation.ts';
+import { getArticleShareLinks } from '@/lib/links.ts';
+import XIcon from '@/assets/x.svg';
+import LinkedInIcon from '@/assets/linkedin.svg';
 import type { PostNavigation, BlogPostFrontmatter } from '@/lib/types/blog.ts';
 
 export interface Props extends PostNavigation {
@@ -15,7 +18,7 @@ export interface Props extends PostNavigation {
   frontmatter: BlogPostFrontmatter;
 }
 
-const { frontmatter, headings, older, newer, related } = Astro.props;
+const { frontmatter, headings, older, newer, related, archive } = Astro.props;
 const status = publicationStatus(frontmatter);
 const sections = headings.filter(({ depth }) => depth === 2);
 const {
@@ -42,20 +45,28 @@ const socialImage = await getImage({
   background: '#0f172a',
   quality: 88,
 });
-const coverClass = 'mx-auto max-h-[60vh] h-auto max-w-full object-contain';
+const coverClass = 'mx-auto max-h-[60vh] h-auto max-w-full object-contain rounded-lg';
+// Evita recodificar casi al mismo tamaño que la última variante.
+const coverWidth = Math.min(image.width, 1664);
+const coverWidths = [...[480, 640, 960, 1280].filter(width => width < coverWidth * 0.9), coverWidth];
+if (!Astro.site) throw new Error(TEXTS_GENERAL.errors.canonicalSite);
+const canonical = new URL(Astro.url.pathname.replace(/\/+$/, '') + '/', Astro.site).href;
+const socialTitle = frontmatter.obsolete ? TEXTS_GENERAL.post.obsoleteTitle(title) : title;
+const shareLinks = status === 'published' ? getArticleShareLinks(canonical, socialTitle) : [];
 
 ---
 
 <BaseLayout
+  canonical={canonical}
   noindex={status !== 'published'}
-  title={frontmatter.obsolete ? TEXTS_GENERAL.post.obsoleteTitle(title) : title}
+  title={socialTitle}
   description={description}
   article={{
     headline: title,
     image: socialImage.src,
     width: Number(socialImage.attributes.width),
     height: Number(socialImage.attributes.height),
-    imageAlt, category, publishedAt, updatedAt,
+    imageAlt, category, tags, publishedAt, updatedAt,
   }}
 >
   <Header />
@@ -91,11 +102,12 @@ const coverClass = 'mx-auto max-h-[60vh] h-auto max-w-full object-contain';
           <div
             class="flex flex-wrap items-center gap-3 mb-2"
           >
-            <span
-              class="bg-blue-700 text-white px-3 py-1 rounded-full text-sm font-medium"
+            <a
+              href={archive ?? `${SITE_PAGES.Blog.href}?category=${encodeURIComponent(category)}`}
+              class="bg-blue-700 text-white px-3 py-1.5 rounded-full text-sm font-medium hover:bg-blue-600 hover:underline"
             >
               {category}
-            </span>
+            </a>
             {status !== 'published' && <span class="rounded-full bg-amber-200 px-2.5 py-0.5 text-sm font-semibold text-amber-950">{TEXTS_GENERAL.post[status]}</span>}
             {
               featured && (
@@ -199,7 +211,10 @@ const coverClass = 'mx-auto max-h-[60vh] h-auto max-w-full object-contain';
           class="pb-6 sm:pb-10"
         >
           <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div data-cover class="overflow-hidden rounded-xl">
+            <div data-cover class:list={[
+              'overflow-hidden rounded-xl',
+              image.format !== 'svg' && 'border border-slate-600/60 bg-slate-950/50 p-2 sm:p-3',
+            ]}>
               {image.format === 'svg' ? (
                 <picture>
                   {mobileImage && (
@@ -210,10 +225,10 @@ const coverClass = 'mx-auto max-h-[60vh] h-auto max-w-full object-contain';
               ) : (
                 <Picture
                   src={image}
-                  formats={['avif']}
+                  formats={image.format === 'webp' ? [] : ['avif']}
                   fallbackFormat="webp"
-                  widths={[480, 640, 960, 1280, 1664]}
-                  sizes="(min-width: 896px) 848px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
+                  widths={coverWidths}
+                  sizes="(min-width: 1024px) 806px, (min-width: 896px) 822px, (min-width: 640px) calc(100vw - 74px), calc(100vw - 50px)"
                   quality={85}
                   alt={imageAlt ?? ""}
                   priority
@@ -230,21 +245,38 @@ const coverClass = 'mx-auto max-h-[60vh] h-auto max-w-full object-contain';
       <section class="bg-slate-900 pt-5 sm:pt-10">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
-            class="mx-auto max-w-[72ch] sm:text-lg"
+            class="relative mx-auto max-w-[72ch] sm:text-lg"
           >
             {sections.length >= 3 && (
-              <details class="mb-7 rounded-lg border border-slate-600 px-4">
-                <summary class="cursor-pointer py-3 font-semibold">{TEXTS_GENERAL.post.contents}</summary>
+              <details class="mb-7 rounded-lg border border-slate-600 px-4 wrap-anywhere 2xl:hidden">
+                <summary id="article-contents" class="cursor-pointer py-3 font-semibold">{TEXTS_GENERAL.post.contents}</summary>
                 <ol class="mb-4 list-decimal pl-6 text-blue-200">
-                  {sections.map(({ slug, text }) => <li><a class="block py-2 hover:underline" href={`#${slug}`} data-astro-reload>{text}</a></li>)}
+                  {sections.map(({ slug, text }) => <li><a class="block min-h-11 py-2 hover:underline" href={`#${slug}`} data-astro-reload>{text}</a></li>)}
                 </ol>
               </details>
+            )}
+            {sections.length >= 3 && (
+              <aside class="absolute inset-y-0 left-full ml-10 hidden w-60 2xl:block">
+                <nav data-section-nav aria-label={TEXTS_GENERAL.post.contents} class="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto border-l border-slate-600 pl-4 pr-2 text-sm">
+                  <p class="mb-2 font-semibold text-white">{TEXTS_GENERAL.post.contents}</p>
+                  <ol>
+                    {sections.map(({ slug, text }) => (
+                      <li><a class="block wrap-anywhere rounded-md px-2 py-2 text-blue-200 hover:underline focus-visible:-outline-offset-2 aria-[current=location]:bg-blue-950 aria-[current=location]:font-semibold aria-[current=location]:text-white" href={`#${slug}`} data-astro-reload>{text}</a></li>
+                    ))}
+                  </ol>
+                </nav>
+              </aside>
             )}
             <!-- Markdown Content -->
             <div data-body class="prose prose-invert max-w-none wrap-anywhere sm:prose-lg prose-pre:overflow-x-auto prose-table:text-sm">
               <slot />
             </div>
 
+            {sections.length >= 3 && (
+              <a class="mt-6 inline-flex min-h-11 items-center gap-2 text-base text-blue-200 underline underline-offset-4 2xl:hidden" href="#article-contents" data-astro-reload>
+                <span aria-hidden="true">↑</span>{TEXTS_GENERAL.post.backToContents}
+              </a>
+            )}
             <div class="mt-8 flex flex-wrap gap-x-4">
               {tags.map((tag) => <a class="py-2 text-base text-blue-300 hover:underline" href={`${SITE_PAGES.Blog.href}?q=${encodeURIComponent(tag)}`}>#{tag}</a>)}
             </div>
@@ -257,15 +289,37 @@ const coverClass = 'mx-auto max-h-[60vh] h-auto max-w-full object-contain';
               {newer && <a rel="next" href={getPostUrl(newer.id)} class="text-blue-200 hover:underline sm:col-start-2 sm:text-right"><span class="block text-sm text-slate-300">{TEXTS_GENERAL.post.newer}</span>{newer.title}</a>}
             </div>
             <!-- Share Section -->
-            {status === 'published' && <div data-share-panel hidden class="mt-10 pt-6 border-t border-slate-700">
-              <h2 class="text-xl font-semibold text-white mb-6">
+            {status === 'published' && <section data-share-panel aria-labelledby="share-heading" class="mt-10 pt-6 border-t border-slate-700">
+              <h2 id="share-heading" class="text-xl font-semibold text-white mb-4">
                 {TEXTS_GENERAL.post.share}
               </h2>
-              <div class="flex flex-wrap items-center gap-4">
+              <div class="flex flex-wrap items-center gap-2 text-sm font-medium">
+                {shareLinks.map(({ id, label, href }) => (
+                  <a
+                    href={href}
+                    data-network={id}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={TEXTS_GENERAL.post.shareOn(label)}
+                    class="inline-flex min-h-11 flex-auto items-center justify-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-white transition-colors hover:border-blue-400 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 sm:flex-none"
+                  >
+                    <span aria-hidden="true" class="shrink-0 [&>svg]:size-5">
+                      {id === 'twitter' && <XIcon />}
+                      {id === 'linkedin' && <LinkedInIcon />}
+                      {id === 'facebook' && (
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M14 22v-9h3l.5-3.5H14V7c0-1 .4-1.5 1.7-1.5H18V2.3a22 22 0 0 0-3-.3c-3 0-5 1.8-5 5v2.5H7V13h3v9z" />
+                        </svg>
+                      )}
+                    </span>
+                    {label}
+                  </a>
+                ))}
                 <button
+                  hidden
                   type="button"
                   data-copy-link
-                  class="flex min-h-11 items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors duration-300"
+                  class="inline-flex min-h-11 flex-auto items-center justify-center gap-2 px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors sm:flex-none"
                 >
                   <svg
                     aria-hidden="true"
@@ -278,15 +332,15 @@ const coverClass = 'mx-auto max-h-[60vh] h-auto max-w-full object-contain';
                       stroke-linecap="round"
                       stroke-linejoin="round"
                       stroke-width="2"
-                      d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
+                      d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5m2 6a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"
                     ></path>
                   </svg>
                   {TEXTS_GENERAL.post.copyLink}
                 </button>
-                <button hidden type="button" data-share class="min-h-11 rounded-lg bg-blue-700 px-4 hover:bg-blue-600">{TEXTS_GENERAL.post.shareNative}</button>
-                <p data-copy-status role="status" class="text-sm text-slate-300"></p>
+                <button hidden type="button" data-share class="min-h-11 flex-auto rounded-lg bg-blue-700 px-4 hover:bg-blue-600 sm:flex-none">{TEXTS_GENERAL.post.shareNative}</button>
               </div>
-            </div>}
+              <p data-copy-status role="status" class="mt-2 text-sm text-slate-300 empty:mt-0"></p>
+            </section>}
           </div>
         </div>
       </section>
@@ -319,10 +373,23 @@ const coverClass = 'mx-auto max-h-[60vh] h-auto max-w-full object-contain';
   </main>
 
   <dialog data-viewer aria-labelledby="image-caption" class="fixed m-auto max-h-[95dvh] w-[96vw] max-w-6xl rounded-xl bg-slate-900 text-white backdrop:bg-black/85">
-    <div class="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-      <button type="button" data-zoom class="min-h-11 rounded-lg bg-blue-700 px-3">{TEXTS_GENERAL.post.zoom}</button>
-      <a data-original target="_blank" rel="noopener noreferrer" class="text-blue-200 underline">{TEXTS_GENERAL.post.original}</a>
-      <form method="dialog"><button type="submit" class="min-h-11 rounded-lg bg-slate-700 px-4">{TEXTS_GENERAL.post.close}</button></form>
+    <div class="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-700 bg-slate-900 p-2 text-sm sm:p-3">
+      <button type="button" data-zoom class="mr-auto min-h-11 rounded-lg bg-blue-700 px-3 font-medium hover:bg-blue-600">{TEXTS_GENERAL.post.zoom}</button>
+      <a data-original target="_blank" rel="noopener noreferrer" title={TEXTS_GENERAL.post.original}
+        class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-blue-200 hover:bg-slate-800 sm:px-3">
+        <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 4h6v6m0-6L10 14m-1-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4" />
+        </svg>
+        <span class="sr-only sm:not-sr-only">{TEXTS_GENERAL.post.original}</span>
+      </a>
+      <form method="dialog">
+        <button type="submit" title={TEXTS_GENERAL.post.close} class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg bg-slate-700 hover:bg-slate-600 sm:px-3">
+          <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+          <span class="sr-only sm:not-sr-only">{TEXTS_GENERAL.post.close}</span>
+        </button>
+      </form>
     </div>
     <div data-expanded tabindex="0" role="region" aria-labelledby="image-caption" class="max-h-[65dvh] overflow-auto focus-visible:-outline-offset-2"></div>
     <p id="image-caption" class="p-3 text-sm text-slate-200"></p>

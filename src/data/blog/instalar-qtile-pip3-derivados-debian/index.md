@@ -1,7 +1,8 @@
 ---
 title: 'Qtile - Instalación con pip3 y configuración'
-description: 'Se describe la instalación de Qtile con pip3 en sistemas basados en Debian y la configuración del gestor de ventanas.'
+description: 'Guía histórica de instalación de Qtile con pip3 en Debian y derivados. Incluye un ejemplo de escritorio personalizado con los dotfiles de Antonio Sarosi.'
 publishedAt: '2022-08-18'
+obsolete: true
 readTimeMinutes: 5
 category: 'Instalación'
 tags: [Python3, pip3, Debian, Linux]

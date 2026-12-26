@@ -1,12 +1,12 @@
 ---
 title: 'Análisis forense de una imagen VMEM'
-description: 'Se captura la memoria en Windows y Linux y se analiza una imagen VMEM con Volatility 2 para identificar el perfil de Windows y detectar procesos ocultos.'
+description: 'Guía histórica de análisis forense de una imagen VMEM con Volatility 2. Se documentan la captura de memoria y la identificación del perfil de Windows.'
 publishedAt: '2024-09-19'
+obsolete: true
 readTimeMinutes: 7
 category: 'Forense'
 tags: [Memoria, Python, Volatility, VMEM, Linux, Windows]
-image: './vmem.webp'
-thumbnail: './thumbnail.svg'
+image: './thumbnail.svg'
 ---
 
 ## ¿Qué es una VMEM?

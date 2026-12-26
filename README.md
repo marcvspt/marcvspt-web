@@ -54,9 +54,21 @@ Las tarjetas y los artículos llevan la etiqueta «Borrador» o «Programado». 
 | `pnpm install` | Instalar las dependencias del proyecto |
 | `pnpm run dev` | Iniciar el servidor de desarrollo |
 | `pnpm run check` | Comprobar tipos y diagnósticos de archivos Astro y TypeScript |
+| `pnpm run test` | Probar el filtro de publicación y la vista editorial con Node.js 24 |
 | `pnpm run build` | Generar la salida de producción en `dist/` |
+| `pnpm run test:site` | Revisar el último build, incluidos enlaces internos, accesibilidad básica, RSS, sitemap, JSON-LD e imágenes sociales |
 | `pnpm run preview` | Revisar localmente el último build; requiere generarlo primero |
 | `pnpm run astro --help` | Consultar los comandos de la CLI de Astro |
+
+### Validación de cambios
+
+Desde la raíz se ejecutan, en orden, `pnpm run test`, `pnpm run check`, `pnpm run build` y `pnpm run test:site`. GitHub Actions repite la secuencia en cada push y pull request con Node.js 24, pnpm 12.30.1 e instalación con el lockfile congelado. También ejecuta `pnpm audit --audit-level high`. Un hallazgo alto o crítico bloquea la validación. El flujo carece de pasos de despliegue.
+
+Las comprobaciones de HTML detectan errores en los patrones de marcado del proyecto. Se complementan con revisión manual de teclado, contraste, zoom, visor y lectura en móvil. Las pruebas de enlaces se limitan al sitio y a los destinos históricos incluidos en el build. La respuesta HTTP de las redirecciones se comprueba en Netlify.
+
+El servicio local `image-service.mjs` delega en Sharp y conserva el WebP simple original cuando la recodificación aumenta el peso sin cambiar dimensiones, posición ni fondo. Las conversiones de formato, incluidos los JPEG sociales, y los cambios de tamaño se evalúan por separado. En artículos con índice, las pantallas de 1536 px en adelante muestran navegación lateral. En anchos menores se conserva el desplegable.
+
+La [revisión del blog](docs/revision-blog.md) recoge criterios de vigencia, temas de búsqueda y comprobaciones de producción.
 
 **Trabajo con agentes:** el propietario ejecuta todos los comandos de pnpm y las instalaciones. Los agentes indican qué ejecutar y para qué, sin usar otras herramientas para eludir esa regla. Las instrucciones completas están en [AGENTS.md](AGENTS.md).
 
@@ -204,11 +216,13 @@ En los bloques de código indica un lenguaje que Shiki reconozca. Por ejemplo, u
 
 Cada imagen del cuerpo lleva su propio texto alternativo en Markdown. Si se cita una figura externa, enlaza la fuente y comprueba que la imagen siga accesible.
 
-Astro valida las imágenes del frontmatter con `image()` y genera las variantes durante el build con Sharp. El adaptador usa `netlify({ imageCDN: false })` para que también estén disponibles en la vista previa local. Las tarjetas usan WebP y las portadas usan AVIF con respaldo WebP y carga prioritaria. Los metadatos sociales usan un JPEG de hasta 1200 px de ancho sin recorte. En la web se conservan los SVG. Para redes sociales se rasterizan durante el build mediante `image.dangerouslyProcessSVG`. Solo se deben importar SVG locales de confianza tras revisar su contenido. No se han autorizado dominios de imágenes remotas.
+Astro valida las imágenes del frontmatter con `image()` y genera las variantes durante el build con Sharp. El adaptador usa `netlify({ imageCDN: false })` para que también estén disponibles en la vista previa local. Las portadas WebP se sirven en WebP adaptable. Las demás portadas rasterizadas usan AVIF con respaldo WebP. Se prioriza la carga de la portada y se omiten tamaños intermedios a menos del 10 % del ancho máximo. Los metadatos sociales usan un JPEG de hasta 1200 px de ancho sin recorte. En la web se conservan los SVG. Para redes sociales se rasterizan durante el build mediante `image.dangerouslyProcessSVG`. Solo se deben importar SVG locales de confianza tras revisar su contenido. No se han autorizado dominios de imágenes remotas.
 
-Para las tarjetas, crea una composición 16:9 con un motivo reconocible, buen contraste y poco texto. Comprueba su legibilidad a 300 px. Si la portada contiene una gráfica detallada, conserva las cifras y fuentes en el artículo y resume el tema en `thumbnail`. Las portadas decorativas de menos de 600 px usan la miniatura para redes si existe. Las páginas generales usan las imágenes `src/assets/social-*.svg` de 1200 × 630.
+Para las tarjetas, crea una composición 16:9 con un motivo reconocible, buen contraste y poco texto. Comprueba su legibilidad a 300 px. Si sirve también de portada decorativa, usa un único SVG de 1200 × 675 en `image` y omite `thumbnail`. Si la portada contiene una gráfica detallada, conserva las cifras y fuentes en el artículo y resume el tema en `thumbnail`. Las portadas decorativas de menos de 600 px usan la miniatura para redes si existe. Las páginas generales usan las imágenes `src/assets/social-*.svg` de 1200 × 630.
 
-El índice aparece a partir de tres encabezados de nivel 2. Con JavaScript se pueden ampliar las imágenes con texto alternativo que no sean enlaces, copiar código y compartir la dirección canónica. El final enlaza artículos contiguos y hasta tres relacionados por categoría y etiquetas.
+El catálogo y los archivos de categoría incluyen una lista ordenada de artículos en el JSON-LD. Los listados con contenido inédito en la vista editorial llevan `noindex` y omiten ese JSON-LD. Los títulos compartidos en redes conservan la indicación de obsolescencia.
+
+El índice aparece a partir de tres encabezados de nivel 2. Los artículos publicados incluyen enlaces para compartir la URL canónica en X, Facebook y LinkedIn sin JavaScript. Con JavaScript se pueden ampliar las imágenes con texto alternativo que no sean enlaces, copiar código, copiar la dirección y abrir el menú de compartir del dispositivo cuando esté disponible. El final enlaza artículos contiguos y hasta tres relacionados por categoría y etiquetas.
 
 Reserva `public/` para URL fijas y `src/assets/` para recursos compartidos. Al terminar el build, [legacy-blog-images.mjs](legacy-blog-images.mjs) copia los originales de su lista a las rutas históricas sin consultar `draft`. Si cambias un archivo de esa lista, revisa su ruta de origen y las redirecciones de miniaturas en [public/_redirects](public/_redirects). Deja los artículos nuevos fuera de ambos archivos.
 

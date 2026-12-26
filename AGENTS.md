@@ -20,6 +20,10 @@ Estas instrucciones se aplican a todo el repositorio.
 
 ## Contexto del proyecto
 
+- El propietario ejecuta desde la raíz `pnpm run test` para los filtros de `src/lib/blog/publication.ts`, después `pnpm run check`, `pnpm run build` y `pnpm run test:site` para el HTML recién generado. Los tests usan Node.js 24 sin dependencias nuevas. Al cambiar el marcado, revisar también `tests/site.test.mjs`. La CI en `.github/workflows/ci.yml` valida pushes y pull requests, ejecuta `pnpm audit --audit-level high` y no despliega.
+- Mantener `image-service.mjs` como envoltorio local de Sharp. Solo se reutiliza el original si es un WebP simple de las mismas dimensiones, sin posición ni fondo solicitados y de menor peso. Conservar los formatos solicitados y las dimensiones de cada variante.
+- En las recomendaciones del blog se ponderan las etiquetas por su frecuencia entre artículos publicados. El enlace de categoría usa el archivo cuando hay suficientes publicaciones públicas y el filtro del catálogo en los demás casos. Conservar el índice desplegable por debajo de 2xl y el lateral a partir de 2xl.
+
 - Para la vista previa local, el propietario usa `pnpm run preview` después del build. El script selecciona `astro.preview.config.mjs` y sirve solo `dist/`. Conserva la configuración de Netlify en `astro.config.mjs` para desarrollo y build. No uses el preview estático para validar funciones, cabeceras ni redirecciones de Netlify.
 
 - Sitio personal y blog técnico en español, construido con Astro 7, TypeScript, Tailwind CSS 4 y `@tailwindcss/typography`. Consulta `package.json` para las versiones concretas y mantén los cambios compatibles con ellas.
@@ -58,6 +62,12 @@ Estas instrucciones se aplican a todo el repositorio.
 - Reutiliza las categorías existentes cuando corresponda. Ordena las etiquetas por relevancia. El catálogo muestra hasta dos que no repitan la categoría, busca en todas y anuncia el recuento filtrado. El resumen de categorías y lectura media corresponde al catálogo completo.
 
 ## Blog, RSS y sitemap
+
+- Los enlaces de X, Facebook y LinkedIn se generan en Astro con `getArticleShareLinks` de `src/lib/links.ts` y la canónica del artículo publicado. Mantenerlos visibles sin JavaScript. La copia y el menú nativo se habilitan en `src/lib/ui/article.ts`. Los inéditos omiten el panel completo.
+
+- En `BlogPostLayout.astro`, las portadas WebP usan `Picture` con variantes WebP. Las demás portadas rasterizadas añaden AVIF. Al cambiar formatos, comparar el peso por ancho en `dist/_astro/`. El destino de «Volver al índice» es el `summary` enfocable del desplegable.
+
+- En el catálogo y las categorías, pasar las tarjetas a `BaseLayout` mediante `posts`. El `ItemList` debe coincidir con el orden inicial de las tarjetas. Cuando hay inéditos en esos listados, mantener `noindex` y omitir el JSON-LD. Para portadas decorativas compartidas con la tarjeta, usar un solo SVG 16:9 de 1200 × 675 en `image` y conservar los originales históricos referenciados por `legacy-blog-images.mjs`.
 
 - Valida `publishedAt` y `updatedAt` como fechas de calendario `YYYY-MM-DD` y conviértelas a medianoche UTC. Solo la generación de rutas de artículos solicita el resumen `[blog]` de publicados, programados y borradores. No incluyas títulos ni rutas privadas en ese resumen.
 

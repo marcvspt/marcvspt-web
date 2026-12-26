@@ -7,6 +7,8 @@ readTimeMinutes: 6
 category: 'Ciberseguridad'
 tags: [Ciberseguridad, IA, Phishing, Skills, Prompt injection, Infostealers, API keys, Tokens]
 image: './suplantacion.svg'
+mobileImage: './mobile.svg'
+thumbnail: './thumbnail.svg'
 imageAlt: 'KnowBe4 registró un aumento del 228 % en los ataques de suplantación de marcas de IA entre abril y agosto de 2026.'
 ---
 

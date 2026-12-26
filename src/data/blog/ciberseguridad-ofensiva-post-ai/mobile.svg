@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="256" viewBox="0 0 360 256" role="img" aria-labelledby="title desc">
+  <title id="title">Suplantación de marcas de IA</title>
+  <desc id="desc">KnowBe4 observó un aumento del 228 % en los ataques entre abril y agosto de 2026.</desc>
+  <rect width="360" height="256" fill="#0b1323"/>
+  <g font-family="Arial, sans-serif" fill="#f8fafc">
+    <text x="20" y="36" font-size="21" font-weight="bold">Suplantación de marcas de IA</text>
+    <text x="20" y="64" font-size="19" fill="#bdcce0">Abril a agosto de 2026</text>
+    <text x="16" y="166" font-size="61" font-weight="bold" fill="#5eead4">+228 %</text>
+    <text x="20" y="229" font-size="17" fill="#bdcce0">Ataques observados por KnowBe4</text>
+  </g>
+  <g transform="translate(246 111)" fill="none" stroke="#91b9fa" stroke-width="4" stroke-linejoin="round">
+    <rect width="82" height="56" rx="6"/>
+    <path d="M2 4 41 34 80 4M2 53 29 25M80 53 53 25"/>
+    <circle cx="75" cy="2" r="18" fill="#fda4af" stroke="#0b1323"/>
+    <path d="M75 -5v8m0 6v.5" stroke="#0b1323" stroke-linecap="round"/>
+  </g>
+  <path d="M20 198h320" stroke="#334155" stroke-width="2"/>
+</svg>

@@ -5,8 +5,7 @@ publishedAt: '2023-07-18'
 readTimeMinutes: 35
 category: 'WriteUp'
 tags: [HackTheBox, PGP, GPG, GnuPG, Python, Linux]
-image: './sandworm.webp'
-thumbnail: './thumbnail.svg'
+image: './thumbnail.svg'
 featured: false
 ---
 

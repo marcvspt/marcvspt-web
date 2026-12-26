@@ -5,8 +5,7 @@ publishedAt: '2023-05-03'
 readTimeMinutes: 7
 category: 'Instalación'
 tags: [Web, Debian, Linux]
-image: './librewolf.webp'
-thumbnail: './thumbnail.svg'
+image: './thumbnail.svg'
 obsolete: true
 featured: false
 ---
