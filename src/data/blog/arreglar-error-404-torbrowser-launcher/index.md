@@ -5,8 +5,7 @@ publishedAt: '2023-05-04'
 readTimeMinutes: 6
 category: 'Errores'
 tags: [Tor, Web, Linux]
-image: './torbrowser.webp'
-thumbnail: './thumbnail.svg'
+image: './thumbnail.svg'
 featured: false
 ---
 

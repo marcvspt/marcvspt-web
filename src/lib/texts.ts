@@ -150,6 +150,7 @@ export const TEXTS_GENERAL = {
         "warning": "Esta guía se conserva como referencia histórica. Los pasos pueden haber dejado de funcionar.",
         "table": "Tabla del artículo",
         "contents": "En este artículo",
+        "backToContents": "Volver al índice",
         "related": "Artículos relacionados",
         "older": "Anterior",
         "newer": "Siguiente",

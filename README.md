@@ -54,9 +54,21 @@ Las tarjetas y los artículos llevan la etiqueta «Borrador» o «Programado». 
 | `pnpm install` | Instalar las dependencias del proyecto |
 | `pnpm run dev` | Iniciar el servidor de desarrollo |
 | `pnpm run check` | Comprobar tipos y diagnósticos de archivos Astro y TypeScript |
+| `pnpm run test` | Probar el filtro de publicación y la vista editorial con Node.js 24 |
 | `pnpm run build` | Generar la salida de producción en `dist/` |
+| `pnpm run test:site` | Revisar el último build, incluidos enlaces internos, accesibilidad básica, RSS, sitemap, JSON-LD e imágenes sociales |
 | `pnpm run preview` | Revisar localmente el último build; requiere generarlo primero |
 | `pnpm run astro --help` | Consultar los comandos de la CLI de Astro |
+
+### Validación de cambios
+
+Desde la raíz se ejecutan, en orden, `pnpm run test`, `pnpm run check`, `pnpm run build` y `pnpm run test:site`. GitHub Actions repite la secuencia en cada push y pull request con Node.js 24, pnpm 12.30.1 e instalación con el lockfile congelado. También ejecuta `pnpm audit --audit-level high`. Un hallazgo alto o crítico bloquea la validación. El flujo carece de pasos de despliegue.
+
+Las comprobaciones de HTML detectan errores en los patrones de marcado del proyecto. Se complementan con revisión manual de teclado, contraste, zoom, visor y lectura en móvil. Las pruebas de enlaces se limitan al sitio y a los destinos históricos incluidos en el build. La respuesta HTTP de las redirecciones se comprueba en Netlify.
+
+El servicio local `image-service.mjs` delega en Sharp y conserva el WebP simple original cuando la recodificación aumenta el peso sin cambiar dimensiones, posición ni fondo. Las conversiones de formato, incluidos los JPEG sociales, y los cambios de tamaño se evalúan por separado. En artículos con índice, las pantallas de 1536 px en adelante muestran navegación lateral. En anchos menores se conserva el desplegable.
+
+La [revisión del blog](docs/revision-blog.md) recoge criterios de vigencia, temas de búsqueda y comprobaciones de producción.
 
 **Trabajo con agentes:** el propietario ejecuta todos los comandos de pnpm y las instalaciones. Los agentes indican qué ejecutar y para qué, sin usar otras herramientas para eludir esa regla. Las instrucciones completas están en [AGENTS.md](AGENTS.md).
 

@@ -143,16 +143,24 @@ function initializeArticle() {
 
     const progress = article.querySelector<HTMLElement>('[data-progress]');
     if (progress && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let frame = 0;
         const update = () => {
+            frame = 0;
             const { top, height } = body.getBoundingClientRect();
-            const ratio = Math.min(1, Math.max(0, (innerHeight - top) / height));
+            const ratio = Math.min(1, Math.max(0, (innerHeight - top) / Math.max(height, 1)));
             progress.style.scale = `${ratio} 1`;
         };
-        const observer = new ResizeObserver(update);
+        const schedule = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+        const observer = new ResizeObserver(schedule);
         observer.observe(body);
-        signal.addEventListener('abort', () => observer.disconnect(), { once: true });
-        window.addEventListener('scroll', update, { passive: true, signal });
-        window.addEventListener('resize', update, { signal });
+        signal.addEventListener('abort', () => {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+        }, { once: true });
+        window.addEventListener('scroll', schedule, { passive: true, signal });
+        window.addEventListener('resize', schedule, { signal });
         update();
     }
 }

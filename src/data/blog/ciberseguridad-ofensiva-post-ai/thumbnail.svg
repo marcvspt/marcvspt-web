@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="light" cx="82%" cy="50%" r="75%">
+      <stop stop-color="#93c5fd" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#93c5fd" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.6" fill="#93c5fd" opacity=".2"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#0b1428"/>
+  <rect width="640" height="360" fill="url(#light)"/>
+  <rect x="360" width="280" height="360" fill="url(#grid)"/>
+  <path d="M44 101h66" stroke="#93c5fd" stroke-width="7"/>
+  <g font-family="Arial, sans-serif">
+    <text x="42" y="185" font-size="50" font-weight="bold" fill="#f8fafc">Suplantación</text>
+    <text x="44" y="245" font-size="35" fill="#93c5fd">Marcas de IA</text>
+  </g>
+  <g transform="translate(424 132)" stroke-width="8" stroke-linejoin="round" fill="none" stroke="#93c5fd">
+    <rect width="146" height="100" rx="12"/>
+    <path d="m4 8 69 53 69-53M4 93l47-48m91 48L95 45"/>
+    <circle cx="136" cy="4" r="32" fill="#fda4af" stroke="#0b1428"/>
+    <path d="M136 -10V5m0 11v1" stroke="#0b1428" stroke-linecap="round"/>
+  </g>
+</svg>

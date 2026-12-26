@@ -14,7 +14,10 @@ export default defineConfig({
   site: 'https://www.marcvspt.tech/',
   output: 'static',
   // Solo se rasterizan recursos locales revisados. No se autorizan orígenes remotos.
-  image: { dangerouslyProcessSVG: true },
+  image: {
+    dangerouslyProcessSVG: true,
+    service: { entrypoint: './image-service.mjs' },
+  },
 
   vite: {
     plugins: [tailwindcss()]

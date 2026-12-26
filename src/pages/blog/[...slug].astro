@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
-import { getPublishedPosts, publicationStatus } from "@/lib/blog/content.ts";
+import { getArchives, getPublishedPosts, publicationStatus } from "@/lib/blog/content.ts";
+import { getCategoryUrl } from "@/lib/blog/presentation.ts";
 import BlogPostLayout from "@/layouts/BlogPostLayout.astro";
 import type { PostNavigation, BlogPostEntry, BlogPostFrontmatter } from "@/lib/types/blog.ts";
 
@@ -8,6 +9,11 @@ export async function getStaticPaths() {
     const posts = await getPublishedPosts({ report: import.meta.env.PROD, preview: true });
 
     const published = posts.filter(({ data }) => publicationStatus(data) === 'published');
+    const archives = new Set(getArchives(published.map(({ data }) => data)).map(({ category }) => category));
+    const frequency = new Map<string, number>();
+    for (const { data } of published) {
+        for (const tag of new Set(data.tags)) frequency.set(tag, (frequency.get(tag) ?? 0) + 1);
+    }
     const links = published.map(({ id, data }) => ({ id, title: data.title }));
     const navigation = new Map(published.map(({ id }, index) => [
         id, { older: links[index + 1], newer: links[index - 1] },
@@ -15,13 +21,18 @@ export async function getStaticPaths() {
     return posts.map((post) => {
         const related = published.map(({ data }, i) => ({
             ...links[i],
-            score: Number(data.category === post.data.category) * 2
-                + data.tags.filter((tag) => post.data.tags.includes(tag)).length,
+            score: Number(data.category === post.data.category)
+                + data.tags.reduce((sum, tag) => post.data.tags.includes(tag)
+                    ? sum + 1 / (frequency.get(tag) ?? 1) : sum, 0),
+            obsolete: data.obsolete,
         })).filter(({ id, score }) => id !== post.id && score > 0)
-            .sort((a, b) => b.score - a.score).slice(0, 3);
+            .sort((a, b) => b.score - a.score || Number(a.obsolete) - Number(b.obsolete)).slice(0, 3);
         return {
             params: { slug: post.id },
-            props: { post, ...navigation.get(post.id), related },
+            props: {
+                post, ...navigation.get(post.id), related,
+                archive: archives.has(post.data.category) ? getCategoryUrl(post.data.category) : undefined,
+            },
         };
     });
 }

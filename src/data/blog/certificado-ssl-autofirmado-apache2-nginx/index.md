@@ -5,8 +5,7 @@ publishedAt: '2024-07-30'
 readTimeMinutes: 34
 category: 'Configuración'
 tags: [HTTP, HTTPS, SSL, TLS, Web, Debian, Apache, Nginx, Linux]
-image: './certssl.webp'
-thumbnail: './thumbnail.svg'
+image: './thumbnail.svg'
 featured: true
 ---
 
@@ -678,6 +677,8 @@ La redirección se aprecia en las cabeceras de la respuesta a una petición real
 ## Certificado oficial en un servidor con contenedores
 
 Este repositorio de [GitHub](https://github.com/marcvspt/revproxy-docker) explica cómo desplegar varios sitios web con **Docker** y **SSL** mediante **Certbot**. El proxy inverso, los servicios web y **Certbot** se ejecutan en contenedores.
+
+Para una aplicación de Astro en contenedores, la [guía de despliegue con Dokploy](/blog/desplegar-proyecto-astro-dokploy/) detalla cómo se asocian el dominio y el puerto del servicio en SSR y SSG.
 
 ## Referencias
 

@@ -20,6 +20,10 @@ Estas instrucciones se aplican a todo el repositorio.
 
 ## Contexto del proyecto
 
+- El propietario ejecuta desde la raíz `pnpm run test` para los filtros de `src/lib/blog/publication.ts`, después `pnpm run check`, `pnpm run build` y `pnpm run test:site` para el HTML recién generado. Los tests usan Node.js 24 sin dependencias nuevas. Al cambiar el marcado, revisar también `tests/site.test.mjs`. La CI en `.github/workflows/ci.yml` valida pushes y pull requests, ejecuta `pnpm audit --audit-level high` y no despliega.
+- Mantener `image-service.mjs` como envoltorio local de Sharp. Solo se reutiliza el original si es un WebP simple de las mismas dimensiones, sin posición ni fondo solicitados y de menor peso. Conservar los formatos solicitados y las dimensiones de cada variante.
+- En las recomendaciones del blog se ponderan las etiquetas por su frecuencia entre artículos publicados. El enlace de categoría usa el archivo cuando hay suficientes publicaciones públicas y el filtro del catálogo en los demás casos. Conservar el índice desplegable por debajo de 2xl y el lateral a partir de 2xl.
+
 - Para la vista previa local, el propietario usa `pnpm run preview` después del build. El script selecciona `astro.preview.config.mjs` y sirve solo `dist/`. Conserva la configuración de Netlify en `astro.config.mjs` para desarrollo y build. No uses el preview estático para validar funciones, cabeceras ni redirecciones de Netlify.
 
 - Sitio personal y blog técnico en español, construido con Astro 7, TypeScript, Tailwind CSS 4 y `@tailwindcss/typography`. Consulta `package.json` para las versiones concretas y mantén los cambios compatibles con ellas.

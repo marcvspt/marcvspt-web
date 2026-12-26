@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const files = new Set((await readdir('dist', { recursive: true })).map(path => path.replaceAll('\\', '/')));
+const read = path => readFile('dist/' + path, 'utf8');
+const pages = new Map();
+const site = new URL((await read('index.html')).match(/<link rel="canonical" href="([^"]+)"/)[1]);
+const articles = [];
+
+for (const file of files) {
+  if (!file.endsWith('.html')) continue;
+  const html = await read(file);
+  const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+  pages.set(file, { html, markup, ids });
+  if (/^blog\/[^/]+\/index\.html$/.test(file)) articles.push('/' + file.slice(0, -10));
+}
+
+test('Accesibilidad básica y referencias internas de cada página', async t => {
+  assert.ok(pages.has('404.html'));
+  for (const [file, { markup, ids }] of pages) {
+    await t.test(file, () => {
+      assert.match(markup, /<html\b[^>]* lang="es"/);
+      assert.equal([...markup.matchAll(/<h1\b/g)].length, 1);
+      assert.match(markup, /<a\b[^>]* href="#main-content"/);
+      assert.match(markup, /<main\b[^>]* id="main-content"[^>]* tabindex="-1"/);
+      assert.equal(ids.length, new Set(ids).size, 'Hay identificadores repetidos');
+      for (const [, names] of markup.matchAll(/\saria-(?:controls|labelledby|describedby)="([^"]+)"/g)) {
+        for (const id of names.split(/\s+/)) assert.ok(ids.includes(id), id);
+      }
+      for (const [img] of markup.matchAll(/<img\b[^>]*>/g)) {
+        assert.match(img, /\salt(?:=|\s|>)/, img);
+      }
+      for (const [, href] of markup.matchAll(/<(?:a|img|link)\b[^>]*?\s(?:href|src)="([^"]+)"/g)) {
+        const url = new URL(href.replaceAll('&amp;', '&'), new URL(file.replace(/index\.html$/, ''), site));
+        if (url.origin !== site.origin) continue;
+        const path = decodeURIComponent(url.pathname.slice(1));
+        const target = pages.has(path) || /\.[^/]+$/.test(path) ? path : path.replace(/\/?$/, '/') + 'index.html';
+        const key = path ? target : 'index.html';
+        assert.ok(files.has(key), href);
+        if (url.hash && pages.has(key)) {
+          assert.ok(pages.get(key).ids.includes(decodeURIComponent(url.hash.slice(1))), href);
+        }
+      }
+    });
+  }
+});
+
+test('El mapa, el RSS y las rutas de artículos coinciden', async () => {
+  assert.ok(articles.length);
+  const sitemap = (await Promise.all([...files].filter(file => /^sitemap-\d+\.xml$/.test(file)).map(read))).join('');
+  const feed = await read('rss.xml');
+  const articlePaths = matches => [...matches].map(m => new URL(m[1]).pathname.replace(/\/?$/, '/'))
+    .filter(path => /^\/blog\/[^/]+\/$/.test(path)).sort();
+  assert.deepEqual(articlePaths(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)), articles.sort());
+  assert.deepEqual(articlePaths(feed.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>/g)), articles);
+  assert.match(pages.get('404.html').markup, /name="robots" content="noindex"/);
+});
+
+test('La tarjeta social enlaza un JPEG local y los artículos incluyen datos estructurados', () => {
+  for (const [file, { html }] of pages) {
+    if (file === '404.html') continue;
+    const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert.ok(image && new URL(image).origin === site.origin, file);
+    assert.equal(html.match(/name="twitter:image" content="([^"]+)"/)?.[1], image, file);
+    const path = new URL(image).pathname.slice(1);
+    assert.ok(files.has(path) && /\.jpe?g$/i.test(path), path);
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1])['@graph'];
+    if (articles.includes('/' + file.slice(0, -10))) {
+      for (const type of ['BlogPosting', 'BreadcrumbList']) assert.ok(graph.some(item => item['@type'] === type), file);
+    }
+  }
+});
+
+test('Los destinos históricos existen en el build', async () => {
+  for (const line of (await readFile('public/_redirects', 'utf8')).split(/\r?\n/)) {
+    const [, target, code] = line.trim().split(/\s+/);
+    if (code === '301') assert.ok(files.has(target.slice(1)), target);
+  }
+});

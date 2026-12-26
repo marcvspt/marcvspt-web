@@ -5,8 +5,7 @@ publishedAt: '2023-07-10'
 readTimeMinutes: 23
 category: 'WriteUp'
 tags: [HackTheBox, gRPC, Python, Linux]
-image: './pc.webp'
-thumbnail: './thumbnail.svg'
+image: './thumbnail.svg'
 featured: false
 ---
 

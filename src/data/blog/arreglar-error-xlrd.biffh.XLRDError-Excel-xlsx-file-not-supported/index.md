@@ -1,12 +1,12 @@
 ---
 title: 'Windows Exploit Suggester (Python 2) - Solución de errores'
-description: 'Solución de errores en Windows Exploit Suggester para Python 2.'
+description: 'Referencia histórica sobre el error de lectura de archivos XLSX con xlrd en Windows Exploit Suggester para Python 2.'
 publishedAt: '2022-08-25'
+obsolete: true
 readTimeMinutes: 5
 category: 'Errores'
 tags: [Python2, pip2, Linux, Windows]
-image: './Windows-Exploit-Suggester.webp'
-thumbnail: './thumbnail.svg'
+image: './thumbnail.svg'
 featured: false
 ---
 

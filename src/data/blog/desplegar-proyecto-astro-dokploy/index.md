@@ -5,8 +5,7 @@ publishedAt: '2026-03-29'
 readTimeMinutes: 12
 category: 'Infraestructura'
 tags: [Astro, Dokploy, Cloud, VPS, Infraestructura, Deploy, Railpack, SSR, SSG]
-image: './astro-dokploy.webp'
-thumbnail: './thumbnail.svg'
+image: './thumbnail.svg'
 featured: true
 ---
 
@@ -143,6 +142,8 @@ Una vez completada la configuración, se inician la compilación y el despliegue
 El proyecto de **Astro** queda desplegado en **Dokploy**.
 
 ![Aplicación de Astro desplegada con SSG](./astro-ssg-desplegado.webp)
+
+Cuando el servidor de pruebas gestiona HTTPS fuera de Dokploy, la [guía de certificados autofirmados para Apache y Nginx](/blog/certificado-ssl-autofirmado-apache2-nginx/) explica la configuración del dominio y del proxy inverso.
 
 ## Referencias
 
