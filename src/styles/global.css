@@ -105,6 +105,12 @@
   max-height: none;
 }
 
+[data-body] :is(h2, h3):has([data-permalink]) {
+  position: relative;
+  padding-inline-end: 2.5rem;
+  text-wrap: balance;
+}
+
 [data-body] :is(h2, h3):target {
   text-decoration: underline var(--color-blue-400);
   text-underline-offset: .25em;

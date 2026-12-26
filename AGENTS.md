@@ -63,6 +63,12 @@ Estas instrucciones se aplican a todo el repositorio.
 
 ## Blog, RSS y sitemap
 
+- Los enlaces de X, Facebook y LinkedIn se generan en Astro con `getArticleShareLinks` de `src/lib/links.ts` y la canónica del artículo publicado. Mantenerlos visibles sin JavaScript. La copia y el menú nativo se habilitan en `src/lib/ui/article.ts`. Los inéditos omiten el panel completo.
+
+- En `BlogPostLayout.astro`, las portadas WebP usan `Picture` con variantes WebP. Las demás portadas rasterizadas añaden AVIF. Al cambiar formatos, comparar el peso por ancho en `dist/_astro/`. El destino de «Volver al índice» es el `summary` enfocable del desplegable.
+
+- En el catálogo y las categorías, pasar las tarjetas a `BaseLayout` mediante `posts`. El `ItemList` debe coincidir con el orden inicial de las tarjetas. Cuando hay inéditos en esos listados, mantener `noindex` y omitir el JSON-LD. Para portadas decorativas compartidas con la tarjeta, usar un solo SVG 16:9 de 1200 × 675 en `image` y conservar los originales históricos referenciados por `legacy-blog-images.mjs`.
+
 - Valida `publishedAt` y `updatedAt` como fechas de calendario `YYYY-MM-DD` y conviértelas a medianoche UTC. Solo la generación de rutas de artículos solicita el resumen `[blog]` de publicados, programados y borradores. No incluyas títulos ni rutas privadas en ese resumen.
 
 - Para una portada SVG se admite `mobileImage` con otra composición SVG de los mismos datos hasta 639 px. Conserva el significado de `imageAlt` en ambas. Resuelve el formato en el layout, ya que durante la sincronización de la colección Astro aún puede manejar la imagen como una referencia de texto.

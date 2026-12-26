@@ -44,12 +44,12 @@ function initializeArticle() {
                 expanded.removeAttribute('data-zoomed');
                 zoom.textContent = labels.zoom;
                 preview.className = 'mx-auto max-h-[65dvh] max-w-full object-contain';
-                preview.src = img.currentSrc || img.src;
                 if (img.srcset) {
                     preview.sizes = '(min-width: 1200px) 1152px, 96vw';
                     preview.srcset = img.srcset;
                 }
-                original.href = img.srcset ? img.src : (img.currentSrc || img.src);
+                preview.src = img.currentSrc || img.src;
+                original.href = img.src;
                 caption.textContent = img.alt;
                 expanded.replaceChildren(preview);
                 dialog.showModal();
@@ -72,7 +72,7 @@ function initializeArticle() {
         link.dataset.astroReload = '';
         link.setAttribute('aria-label', labels.permalink(heading.textContent ?? ''));
         link.textContent = '#';
-        link.className = 'ml-2 inline-block px-1 text-blue-300 no-underline hover:underline';
+        link.className = 'absolute top-0 right-0 inline-flex min-h-8 min-w-8 items-center justify-center text-blue-300 no-underline hover:underline';
         heading.append(link);
     });
 
@@ -124,7 +124,7 @@ function initializeArticle() {
     const share = panel?.querySelector<HTMLButtonElement>('[data-share]');
     const status = panel?.querySelector<HTMLElement>('[data-copy-status]');
     if (panel && link && share && status) {
-        panel.hidden = false;
+        link.hidden = false;
         const url = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? location.href;
         copy(link, status, () => url, labels.copied, labels.copyFailed);
         if (typeof navigator.share === 'function') {
@@ -141,14 +141,40 @@ function initializeArticle() {
         }
     }
 
+    const contents = article.querySelector<HTMLElement>('#article-contents');
+    article.querySelector('a[href="#article-contents"]')?.addEventListener('click', () => {
+        const details = contents?.closest('details');
+        if (details) details.open = true;
+    }, { signal });
+
     const progress = article.querySelector<HTMLElement>('[data-progress]');
-    if (progress && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const nav = article.querySelector<HTMLElement>('[data-section-nav]');
+    const sections = Array.from(nav?.querySelectorAll<HTMLAnchorElement>('a') ?? [], link => ({
+        link, heading: document.getElementById(link.getAttribute('href')?.slice(1) ?? ''),
+    }));
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (progress || nav) {
         let frame = 0;
+        let active: HTMLAnchorElement | undefined;
         const update = () => {
             frame = 0;
-            const { top, height } = body.getBoundingClientRect();
-            const ratio = Math.min(1, Math.max(0, (innerHeight - top) / Math.max(height, 1)));
-            progress.style.scale = `${ratio} 1`;
+            if (progress && !reducedMotion.matches) {
+                const { top, height } = body.getBoundingClientRect();
+                const ratio = Math.min(1, Math.max(0, (innerHeight - top) / Math.max(height, 1)));
+                progress.style.scale = `${ratio} 1`;
+            }
+            if (!nav?.offsetWidth) return;
+            const threshold = Math.max(100, innerHeight * 0.25);
+            let current: HTMLAnchorElement | undefined;
+            for (const { link, heading } of sections) {
+                if (!heading) continue;
+                if (heading.getBoundingClientRect().top > threshold) break;
+                current = link;
+            }
+            if (active === current) return;
+            active?.removeAttribute('aria-current');
+            active = current;
+            active?.setAttribute('aria-current', 'location');
         };
         const schedule = () => {
             if (!frame) frame = requestAnimationFrame(update);

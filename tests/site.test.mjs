@@ -26,6 +26,9 @@ test('Accesibilidad básica y referencias internas de cada página', async t => 
       assert.match(markup, /<a\b[^>]* href="#main-content"/);
       assert.match(markup, /<main\b[^>]* id="main-content"[^>]* tabindex="-1"/);
       assert.equal(ids.length, new Set(ids).size, 'Hay identificadores repetidos');
+      if (markup.includes('href="#article-contents"')) {
+        assert.match(markup, /<summary\b[^>]* id="article-contents"/);
+      }
       for (const [, names] of markup.matchAll(/\saria-(?:controls|labelledby|describedby)="([^"]+)"/g)) {
         for (const id of names.split(/\s+/)) assert.ok(ids.includes(id), id);
       }
@@ -67,8 +70,43 @@ test('La tarjeta social enlaza un JPEG local y los artículos incluyen datos est
     const path = new URL(image).pathname.slice(1);
     assert.ok(files.has(path) && /\.jpe?g$/i.test(path), path);
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1])['@graph'];
+    if (file === 'blog/index.html' || file.startsWith('blog/category/')) {
+      const list = graph.find(node => node['@type'] === 'CollectionPage')?.mainEntity;
+      assert.equal(list?.['@type'], 'ItemList', file);
+      const cards = [...html.matchAll(/<article\b[^>]*>[\s\S]*?<a\b[^>]* href="([^"]+)"/g)]
+        .map(match => new URL(match[1], site).href);
+      assert.equal(list.numberOfItems, cards.length, file);
+      assert.deepEqual(list.itemListElement.map(item => item.url), cards, file);
+      if (file === 'blog/index.html') {
+        assert.deepEqual(cards.map(url => new URL(url).pathname).sort(), articles.slice().sort());
+      }
+    }
     if (articles.includes('/' + file.slice(0, -10))) {
       for (const type of ['BlogPosting', 'BreadcrumbList']) assert.ok(graph.some(item => item['@type'] === type), file);
+    }
+  }
+});
+
+test('Cada red comparte la misma URL pública que Open Graph y la canónica', () => {
+  const networks = new Map([
+    ['twitter', ['https://twitter.com/intent/tweet', 'url']],
+    ['facebook', ['https://www.facebook.com/sharer/sharer.php', 'u']],
+    ['linkedin', ['https://www.linkedin.com/sharing/share-offsite/', 'url']],
+  ]);
+  for (const path of articles) {
+    const { markup } = pages.get(path.slice(1) + 'index.html');
+    const canonical = new URL(path, site).href;
+    assert.ok(markup.includes('rel="canonical" href="' + canonical + '"'), path);
+    assert.ok(markup.includes('property="og:url" content="' + canonical + '"'), path);
+    const links = [...markup.matchAll(/<a\b[^>]* data-network="([^"]+)"[^>]*>/g)];
+    assert.equal(links.length, networks.size, path);
+    for (const [id, [endpoint, key]] of networks) {
+      const tag = links.find(match => match[1] === id)?.[0];
+      assert.ok(tag, path + ' ' + id);
+      const href = new URL(tag.match(/ href="([^"]+)"/)[1].replaceAll('&amp;', '&'));
+      assert.equal(href.origin + href.pathname, endpoint);
+      assert.equal(href.searchParams.get(key), canonical);
+      if (id === 'twitter') assert.ok(href.searchParams.get('text'));
     }
   }
 });

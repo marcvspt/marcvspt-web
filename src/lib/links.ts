@@ -1,6 +1,26 @@
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
 import type { LinkItem, SocialLinkItem } from '@/lib/types/site.ts';
 
+export function getArticleShareLinks(url: string, title: string) {
+    return [
+        {
+            id: 'twitter',
+            label: TEXTS_GENERAL.post.shareX,
+            href: `https://twitter.com/intent/tweet?${new URLSearchParams({ text: title, url })}`,
+        },
+        {
+            id: 'facebook',
+            label: TEXTS_GENERAL.post.shareFacebook,
+            href: `https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: url })}`,
+        },
+        {
+            id: 'linkedin',
+            label: TEXTS_GENERAL.social.linkedin.name,
+            href: `https://www.linkedin.com/sharing/share-offsite/?${new URLSearchParams({ url })}`,
+        },
+    ] as const;
+}
+
 export const SOCIAL_DATA: SocialLinkItem[] = [
     { id: 'linkedin', label: TEXTS_GENERAL.social.linkedin.name, href: 'https://www.linkedin.com/in/marcopat01/' },
     { id: 'github', label: TEXTS_GENERAL.social.github.name, href: 'https://github.com/marcvspt' },

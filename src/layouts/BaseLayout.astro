@@ -30,7 +30,6 @@ export interface Props {
     imageAlt?: string;
     category: string;
     tags: string[];
-    obsolete: boolean;
     publishedAt: Date;
     updatedAt?: Date;
   };
@@ -40,7 +39,7 @@ const {
   title,
   description = SITE_DATA.description,
   canonical,
-  noindex = false,
+  noindex: excludeFromSearch = false,
   posts,
   article,
 } = Astro.props;
@@ -48,6 +47,7 @@ if (!Astro.site) {
   throw new Error(TEXTS_GENERAL.errors.canonicalSite);
 }
 const path = Astro.url.pathname.replace(/\/+$/, '') + '/';
+const noindex = excludeFromSearch || posts?.some(post => publicationStatus(post) !== 'published');
 const canonicalURL = new URL(canonical ?? path, Astro.site).href;
 const pageTitle = TEXTS_GENERAL.site.pageTitle(SITE_DATA.name, title);
 const isProfile = path === SITE_PAGES.About.href;
@@ -90,8 +90,7 @@ const breadcrumb = article && {
       item: new URL(href, canonicalURL).href,
     })),
 };
-const items = posts?.filter(post => publicationStatus(post) === 'published')
-  .map(({ slug, title }, index) => ({
+const items = posts?.map(({ slug, title }, index) => ({
     "@type": "ListItem",
     position: index + 1,
     name: title,
