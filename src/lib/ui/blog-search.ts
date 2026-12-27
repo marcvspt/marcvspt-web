@@ -29,7 +29,10 @@ function initializeSearch() {
     controller?.abort();
     const input = document.querySelector<HTMLInputElement>('#searchInput');
     const container = document.querySelector<HTMLElement>('#postsContainer');
-    const sort = document.querySelector<HTMLSelectElement>('#sortSelect');
+    const sort = document.querySelector<HTMLDetailsElement>('#sortSelect');
+    const sortValue = sort?.querySelector<HTMLElement>('#sortValue');
+    const summary = sort?.querySelector('summary');
+    if (!sortValue || !summary) return;
     const noResults = document.querySelector<HTMLElement>('#noResults');
     const status = document.querySelector<HTMLElement>('#searchStatus');
     const grid = document.querySelector<HTMLButtonElement>('#gridView');
@@ -63,7 +66,12 @@ function initializeSearch() {
     }));
     if (!filters.some((button) => button.getAttribute('data-category') === state.category)) state.category = null;
     input.value = state.search;
-    sort.value = state.sort.value;
+    const options = Array.from(sort.querySelectorAll('button'));
+    const updateSort = () => {
+        sortValue.textContent = state.sort.label;
+        options.forEach(button => button.setAttribute('aria-pressed', String(button.value === state.sort.value)));
+    };
+    updateSort();
 
     function syncUrl() {
         const url = new URL(location.href);
@@ -150,13 +158,40 @@ function initializeSearch() {
         render({ announce: true, restart: true });
         syncUrl();
     }, { signal });
-    sort.addEventListener('change', () => {
-        const option = BLOG_SORT_OPTIONS.find(({ value }) => value === sort.value);
-        if (option) {
+    const closeSort = () => {
+        sort.open = false;
+        summary.focus();
+    };
+    options.forEach(button => button.addEventListener('click', () => {
+        const option = BLOG_SORT_OPTIONS.find(({ value }) => value === button.value);
+        if (option && option !== state.sort) {
             state.sort = option;
+            updateSort();
             syncUrl();
             render({ reorder: true });
         }
+        closeSort();
+    }, { signal }));
+    sort.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && sort.open) {
+            event.preventDefault();
+            closeSort();
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            sort.open = true;
+            const current = options.findIndex(button => button === event.target);
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            const next = current < 0
+                ? options.find(button => button.value === state.sort.value)
+                : options[(current + step + options.length) % options.length];
+            next?.focus();
+        }
+    }, { signal });
+    sort.addEventListener('focusout', event => {
+        if (event.relatedTarget instanceof Node && !sort.contains(event.relatedTarget)) sort.open = false;
+    }, { signal });
+    document.addEventListener('click', event => {
+        if (event.target instanceof Node && !sort.contains(event.target)) sort.open = false;
     }, { signal });
     filters.forEach((button) => button.addEventListener('click', () => {
         state.category = button.getAttribute('data-category');

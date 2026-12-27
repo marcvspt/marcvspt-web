@@ -1,4 +1,5 @@
 ---
+import Dropdown from "@/components/Dropdown.astro";
 import { TEXTS_GENERAL } from "@/lib/texts.ts";
 import { SUPPORT_LINKS } from "@/lib/links.ts";
 
@@ -9,59 +10,26 @@ interface Props {
 const { mobile = false } = Astro.props;
 ---
 
-<details
-  data-support-menu
-  class:list={[
-    "group relative",
-    mobile && "w-full rounded-xl border border-blue-400/30 bg-blue-950/40 open:border-blue-400/50",
-  ]}
->
-  <summary
-    class:list={[
-      "flex cursor-pointer list-none items-center gap-2 font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-blue-300 [&::-webkit-details-marker]:hidden",
-      mobile
-        ? "min-h-12 w-full justify-between rounded-xl bg-linear-to-r from-blue-600/20 to-indigo-600/20 px-4 py-3 text-blue-100 hover:bg-blue-500/20 hover:text-white group-open:text-white focus-visible:-outline-offset-2"
-        : "w-fit rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 group-open:bg-slate-800 focus-visible:outline-offset-4",
-    ]}
-  >
-    {TEXTS_GENERAL.header.support}
-    <svg
-      class="h-4 w-4 transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  </summary>
-  <ul
-    class:list={[
-      mobile
-        ? "space-y-2 px-3 pb-3"
-        : "absolute right-0 top-full mt-3 w-56 space-y-2 rounded-xl border border-blue-400/25 bg-slate-900 p-2 shadow-lg shadow-black/20",
-    ]}
-  >
-    {SUPPORT_LINKS.map((link) => (
-      <li>
-        <a
-          href={link.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          class:list={[
-            "rounded-lg border transition-colors duration-300 focus-visible:outline-2",
-            link.id === "buy-me-a-coffee"
-              ? "border-amber-400/25 bg-amber-500/10 text-amber-100 hover:border-amber-400/60 hover:bg-amber-500/20 focus-visible:outline-amber-300"
-              : "border-pink-400/25 bg-pink-500/10 text-pink-100 hover:border-pink-400/60 hover:bg-pink-500/20 focus-visible:outline-pink-300",
-            mobile
-              ? "flex min-h-14 w-full items-center px-4 py-4"
-              : "block px-3 py-3",
-          ]}
-        >
-          {link.label}
-        </a>
-      </li>
-    ))}
-  </ul>
-</details>
+<Dropdown data-support-menu mobile={mobile}>
+  <span slot="label">{TEXTS_GENERAL.header.support}</span>
+  {SUPPORT_LINKS.map((link) => (
+    <li>
+      <a
+        href={link.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class:list={[
+          "rounded-lg border transition-colors duration-300 focus-visible:outline-2",
+          link.id === "buy-me-a-coffee"
+            ? "border-amber-400/25 bg-amber-500/10 text-amber-100 hover:border-amber-400/60 hover:bg-amber-500/20 focus-visible:outline-amber-300"
+            : "border-pink-400/25 bg-pink-500/10 text-pink-100 hover:border-pink-400/60 hover:bg-pink-500/20 focus-visible:outline-pink-300",
+          mobile
+            ? "flex min-h-14 w-full items-center px-4 py-4"
+            : "block px-3 py-3",
+        ]}
+      >
+        {link.label}
+      </a>
+    </li>
+  ))}
+</Dropdown>
