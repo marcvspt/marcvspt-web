@@ -20,7 +20,8 @@ Estas instrucciones se aplican a todo el repositorio.
 
 ## Contexto del proyecto
 
-- El propietario ejecuta desde la raíz `pnpm run test` para los filtros de `src/lib/blog/publication.ts`, después `pnpm run check`, `pnpm run build` y `pnpm run test:site` para el HTML recién generado. Los tests usan Node.js 24 sin dependencias nuevas. Al cambiar el marcado, revisar también `tests/site.test.mjs`. La CI en `.github/workflows/ci.yml` valida pushes y pull requests, ejecuta `pnpm audit --audit-level high` y no despliega.
+- El propietario ejecuta desde la raíz `pnpm run test` para los filtros de `src/lib/blog/publication.ts`, después `pnpm run build` y `pnpm run test:site` para el HTML recién generado. Los tests usan Node.js 24 sin dependencias nuevas. Al cambiar el marcado, revisar también `tests/site.test.mjs`. El flujo de integridad en `.github/workflows/ci.yml` conserva `pnpm run check` comentado hasta que `astro check` sea compatible con TypeScript 7.
+- El flujo independiente `.github/workflows/security.yml` ejecuta `pnpm audit --audit-level high`, Bearer CLI y TruffleHog. Mantener el análisis de secretos sin red y sin imprimir credenciales. Ambos flujos se ejecutan en pushes y pull requests sin desplegar.
 - Mantener `image-service.mjs` como envoltorio local de Sharp. Solo se reutiliza el original si es un WebP simple de las mismas dimensiones, sin posición ni fondo solicitados y de menor peso. Conservar los formatos solicitados y las dimensiones de cada variante.
 - En las recomendaciones del blog se ponderan las etiquetas por su frecuencia entre artículos publicados. El enlace de categoría usa el archivo cuando hay suficientes publicaciones públicas y el filtro del catálogo en los demás casos. Conservar el índice desplegable por debajo de 2xl y el lateral a partir de 2xl.
 

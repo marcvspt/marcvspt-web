@@ -67,12 +67,15 @@ Desde la raíz, ejecuta los comandos en este orden. Si falla un paso, corrígelo
 
 ```sh
 pnpm run test
-pnpm run check
+# pnpm run check
 pnpm run build
 pnpm run test:site
 ```
 
-[GitHub Actions](.github/workflows/ci.yml) repite la secuencia en cada push y pull request con Node.js 24, pnpm 12.30.1 e instalación con el lockfile congelado. También ejecuta `pnpm audit --audit-level high`. Un hallazgo alto o crítico bloquea la validación. El despliegue se gestiona en Netlify.
+En cada push y pull request se ejecutan dos flujos independientes de GitHub Actions. Netlify gestiona el despliegue.
+
+- [Integridad del sitio](.github/workflows/ci.yml) ejecuta la secuencia anterior con Node.js 24, pnpm 12.30.1 y el lockfile congelado. El paso `pnpm run check` queda comentado hasta que `astro check` sea compatible con TypeScript 7. El build no sustituye el diagnóstico de tipos.
+- [Seguridad](.github/workflows/security.yml) ejecuta tres trabajos en paralelo. `pnpm audit --audit-level high` falla ante vulnerabilidades conocidas altas o críticas. Bearer CLI analiza el código sin clave de API y omite los fragmentos de código en el informe. TruffleHog busca posibles secretos en los commits nuevos o en todo el historial alcanzable si falta una base válida. Se ejecuta sin red y muestra solo el detector, el archivo y el commit de cada hallazgo. Ambos analizadores fallan si encuentran coincidencias, que requieren revisión.
 
 Las comprobaciones de HTML detectan errores en los patrones de marcado del proyecto. Se complementan con revisión manual de teclado, contraste, zoom, visor y lectura en móvil. Las pruebas de enlaces se limitan al sitio y a los destinos históricos incluidos en el build. La respuesta HTTP de las redirecciones se comprueba en Netlify.
 
