@@ -2,6 +2,7 @@
 import { TEXTS_GENERAL } from "@/lib/texts.ts";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Header from "@/components/Header.astro";
+import Dropdown from "@/components/Dropdown.astro";
 import Footer from "@/components/Footer.astro";
 import PostCard from "@/components/PostCard.astro";
 import { SITE_PAGES } from "@/lib/navigation.ts";
@@ -110,13 +111,25 @@ const avgReadTime = totalPosts === 0 ? 0 : Math.round(
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-wrap justify-between items-center gap-4">
           <div class="flex items-center gap-2">
-            <label for="sortSelect" class="sr-only text-slate-400 text-sm sm:not-sr-only">{TEXTS_GENERAL.blog.sort.label}</label>
-            <select
-              id="sortSelect"
-              class="min-h-11 bg-slate-800 border border-slate-500 text-white px-3 py-2 rounded-lg text-sm"
-            >
-              {BLOG_SORT_OPTIONS.map(({ value, label }) => <option value={value}>{label}</option>)}
-            </select>
+            <span id="sortLabel" class="sr-only text-slate-400 text-sm sm:not-sr-only">{TEXTS_GENERAL.blog.sort.label}</span>
+            <Dropdown id="sortSelect" variant="sort" labelledBy="sortLabel sortValue">
+              <span slot="label" id="sortValue">{BLOG_SORT_OPTIONS[0].label}</span>
+              {BLOG_SORT_OPTIONS.map(({ value, label }, index) => (
+                <li>
+                  <button
+                    type="button"
+                    value={value}
+                    aria-pressed={index === 0}
+                    class="group/option flex min-h-11 w-full items-center justify-between rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-blue-300 aria-pressed:border-blue-400/40 aria-pressed:bg-blue-500/15 aria-pressed:text-blue-100"
+                  >
+                    {label}
+                    <svg aria-hidden="true" class="hidden size-4 group-aria-pressed/option:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </Dropdown>
           </div>
 
           <div class="flex items-center gap-2">
