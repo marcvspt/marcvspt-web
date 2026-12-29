@@ -35,21 +35,26 @@ pnpm run dev
 
 El servidor de desarrollo usa normalmente `http://localhost:4321`; consulta la dirección que muestre la terminal.
 
-### Vista local de borradores y artículos programados
+### Variables de entorno
 
-[.env.example](.env.example) documenta las opciones sin activarlas. El sitio público no requiere variables de entorno. `NODE_ENV` controla la revisión local y `BLOG_DAILY_BUILD_HOOK` es un secreto opcional de [Netlify Functions](#reconstrucción-diaria-opcional). Nunca se expone al navegador ni se guarda en el ejemplo.
+[.env.example](.env.example) documenta las opciones sin activarlas. El sitio público funciona sin un archivo `.env`. El esquema de [Astro](astro.config.mjs) siempre incluye `NODE_ENV` con `production` como respaldo. Cada función de desarrollo requiere `NODE_ENV=development` explícito y una bandera propia con prefijo `DEV_`, desactivada por defecto.
+
+En Astro se declaran las variables con `envField` en `env.schema` y se leen desde `astro:env/server`. Los scripts independientes pueden usar las API nativas de Node. Por ejemplo, la [función de Netlify](#reconstrucción-diaria-opcional) lee el secreto opcional `BLOG_DAILY_BUILD_HOOK` con `process.env`.
+
+### Vista local de borradores y artículos programados
 
 Tanto la terminal como el iniciador de VS Code usan `pnpm run dev`. Node carga primero el archivo opcional `.env`, después [la precarga editorial](scripts/dev/astro-dev.mjs) y por último la CLI de Astro. La precarga calcula `ASTRO_EXPLICIT_DEVELOPMENT` internamente.
 
-Para ver los borradores y programados en inicio, catálogo, categorías y sus rutas habituales, añade esta línea al archivo `.env` de la raíz y reinicia `pnpm run dev`.
+Para ver los borradores y programados en inicio, catálogo, categorías y sus rutas habituales, añade estas dos líneas al archivo `.env` de la raíz y reinicia `pnpm run dev`.
 
 ```dotenv
 NODE_ENV=development
+DEV_BLOG_PREVIEW=true
 ```
 
-También puedes definir `$env:NODE_ENV = 'development'` en PowerShell antes de iniciar el servidor. La variable del proceso prevalece sobre `.env`. Solo el valor exacto `development` habilita la vista editorial. Si falta o tiene otro valor, se muestra el contenido público. El script de desarrollo comprueba el valor antes de que Astro establezca su valor predeterminado. Usa `pnpm run dev` para esta revisión y evita exponer el servidor a otras personas.
+En PowerShell también se pueden definir `$env:NODE_ENV = 'development'` y `$env:DEV_BLOG_PREVIEW = 'true'` antes de iniciar el servidor. La terminal tiene prioridad sobre `.env`. La precarga comprueba `NODE_ENV` antes de que Astro le asigne un valor automático. Evita exponer el servidor de desarrollo a otras personas.
 
-Las tarjetas y los artículos llevan la etiqueta «Borrador» o «Programado». Estas páginas usan `noindex` y omiten las acciones de compartir. El RSS, el build y `pnpm run preview` conservan el filtro público. Para volver a la vista pública, elimina la línea de `.env`, quita la variable de la sesión si la definiste (`Remove-Item Env:NODE_ENV`) y reinicia el servidor.
+Las tarjetas y los artículos llevan la etiqueta «Borrador» o «Programado». Estas páginas usan `noindex` y omiten las acciones de compartir. El RSS, el build y `pnpm run preview` conservan el filtro público. Para volver a la vista pública, establece `DEV_BLOG_PREVIEW=false` donde la activaste y reinicia el servidor.
 
 ### Comandos
 

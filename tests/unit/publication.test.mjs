@@ -13,13 +13,14 @@ test('El día de publicación comienza a medianoche UTC', () => {
   assert.equal(statusAt(entry(26, true).data, cutoff), 'draft');
 });
 
-test('Solo el desarrollo explícito permite la vista editorial', () => {
+test('La vista editorial requiere desarrollo explícito y DEV_BLOG_PREVIEW activo', () => {
   for (const dev of [true, false]) {
     for (const mode of ['development', 'production', 'test']) {
-      for (const env of [undefined, '', 'production', 'dev', 'development']) {
-        for (const marker of [undefined, 'false', 'true']) {
-          assert.equal(canPreview(dev, mode, env, marker),
-            [dev, mode, env, marker].join('/') === 'true/development/development/true');
+      for (const env of ['', 'production', 'dev', 'development']) {
+        for (const explicit of [false, true]) {
+          assert.equal(canPreview(dev, mode, env, explicit, false), false);
+          assert.equal(canPreview(dev, mode, env, explicit, true),
+            dev && mode === 'development' && env === 'development' && explicit);
         }
       }
     }
