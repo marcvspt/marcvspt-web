@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canPreview, selectPosts, statusAt } from '../src/lib/blog/publication.ts';
+import { canPreview, selectPosts, statusAt } from '../../src/lib/blog/publication.ts';
 
 const cutoff = Date.parse('2026-12-25T00:00:00Z');
 const entry = (day, draft = false) => ({ data: { publishedAt: new Date(Date.UTC(2026, 11, day)), draft } });
