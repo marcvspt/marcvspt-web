@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import { ASTRO_EXPLICIT_DEVELOPMENT, DEV_BLOG_PREVIEW, NODE_ENV } from 'astro:env/server';
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
 import { canPreview, selectPosts, statusAt } from '@/lib/blog/publication.ts';
 import type { BlogPostCard, BlogPostData, BlogPostEntry } from '@/lib/types/blog.ts';
@@ -6,7 +7,7 @@ import type { BlogPostCard, BlogPostData, BlogPostEntry } from '@/lib/types/blog
 // Todas las rutas de una compilación usan el mismo instante de corte.
 const cutoff = Date.now();
 const editorialView = canPreview(import.meta.env.DEV, import.meta.env.MODE,
-    process.env.NODE_ENV, process.env.ASTRO_EXPLICIT_DEVELOPMENT);
+    NODE_ENV, ASTRO_EXPLICIT_DEVELOPMENT, DEV_BLOG_PREVIEW);
 
 export function publicationStatus(data: BlogPostData) {
     return statusAt(data, cutoff);

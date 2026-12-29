@@ -1,6 +1,6 @@
 {
   "name": "marcvspt-web",
-  "version": "5.13.1",
+  "version": "5.13.2",
   "description": "Sitio personal y blog técnico de Marcvs Pt, dedicado a ciberseguridad, redes, Linux, análisis forense e infraestructura.",
   "license": "GPL-3.0-only",
   "type": "module",

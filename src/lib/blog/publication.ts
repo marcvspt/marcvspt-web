@@ -5,8 +5,8 @@ export function statusAt(data: Publication, cutoff: number) {
     return data.publishedAt.getTime() > cutoff ? 'scheduled' : 'published';
 }
 
-export function canPreview(dev: boolean, mode: string, env?: string, explicit?: string) {
-    return dev && mode === 'development' && env === 'development' && explicit === 'true';
+export function canPreview(dev: boolean, mode: string, env: string, explicit: boolean, enabled: boolean) {
+    return dev && mode === 'development' && env === 'development' && explicit && enabled;
 }
 
 export function selectPosts<T extends { data: Publication }>(
