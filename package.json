@@ -1,12 +1,12 @@
 {
   "name": "marcvspt-web",
-  "version": "5.13.0",
+  "version": "5.13.1",
   "description": "Sitio personal y blog técnico de Marcvs Pt, dedicado a ciberseguridad, redes, Linux, análisis forense e infraestructura.",
   "license": "GPL-3.0-only",
   "type": "module",
-  "packageManager": "pnpm@12.30.1",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env --import ./scripts/dev/astro-dev.mjs ./node_modules/astro/bin/astro.mjs dev",
