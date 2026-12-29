@@ -24,7 +24,7 @@ Las versiones concretas están en [package.json](package.json). La configuració
 ### Requisitos
 
 - Node.js **24 o superior**.
-- `pnpm` disponible en el entorno.
+- pnpm **12.30.1**, fijado en `packageManager` de [package.json](package.json) para desarrollo y ambos flujos de CI.
 
 Ejecuta los comandos desde la raíz del repositorio:
 
@@ -37,7 +37,11 @@ El servidor de desarrollo usa normalmente `http://localhost:4321`; consulta la d
 
 ### Vista local de borradores y artículos programados
 
-Para verlos en inicio, catálogo, categorías y sus rutas habituales, añade esta línea al archivo `.env` de la raíz y reinicia `pnpm run dev`.
+[.env.example](.env.example) documenta las opciones sin activarlas. El sitio público no requiere variables de entorno. `NODE_ENV` controla la revisión local y `BLOG_DAILY_BUILD_HOOK` es un secreto opcional de [Netlify Functions](#reconstrucción-diaria-opcional). Nunca se expone al navegador ni se guarda en el ejemplo.
+
+Tanto la terminal como el iniciador de VS Code usan `pnpm run dev`. Node carga primero el archivo opcional `.env`, después [la precarga editorial](scripts/dev/astro-dev.mjs) y por último la CLI de Astro. La precarga calcula `ASTRO_EXPLICIT_DEVELOPMENT` internamente.
+
+Para ver los borradores y programados en inicio, catálogo, categorías y sus rutas habituales, añade esta línea al archivo `.env` de la raíz y reinicia `pnpm run dev`.
 
 ```dotenv
 NODE_ENV=development
@@ -54,7 +58,7 @@ Las tarjetas y los artículos llevan la etiqueta «Borrador» o «Programado». 
 | `pnpm install` | Instalar las dependencias del proyecto |
 | `pnpm run dev` | Iniciar el servidor de desarrollo |
 | `pnpm run check` | Comprobar tipos y diagnósticos de archivos Astro y TypeScript |
-| `pnpm run test` | Probar el filtro de publicación y la vista editorial con Node.js 24 |
+| `pnpm run test` | Probar la precarga de desarrollo, el filtro de publicación y la vista editorial sin depender de `dist/` |
 | `pnpm run build` | Generar la salida de producción en `dist/` |
 | `pnpm run test:site` | Revisar el HTML de `dist/`, enlaces internos y de compartir, accesibilidad básica, RSS, sitemap, JSON-LD e imágenes sociales |
 | `pnpm audit --audit-level high` | Revisar las dependencias con el mismo umbral de gravedad que la integración continua |
@@ -67,10 +71,13 @@ Desde la raíz, ejecuta los comandos en este orden. Si falla un paso, corrígelo
 
 ```sh
 pnpm run test
-# pnpm run check
 pnpm run build
 pnpm run test:site
 ```
+
+Las pruebas de `tests/unit/` usan datos ficticios y se ejecutan antes del build. Las de `tests/site/` leen `dist/` y `public/_redirects` desde la raíz. Cada comando descubre los archivos `*.test.mjs` de su carpeta y subcarpetas.
+
+Por separado, `pnpm run check` ejecuta `astro check` localmente para diagnosticar Astro y TypeScript. Su compatibilidad con TypeScript 7 está pendiente.
 
 En cada push y pull request se ejecutan dos flujos independientes de GitHub Actions. Netlify gestiona el despliegue.
 
@@ -89,7 +96,8 @@ Si `check` indica que falta `@astrojs/check` o `typescript`, comprueba que ambas
 
 ```text
 .
-├── .github/workflows/ci.yml # Validación de cambios
+├── .env.example             # Opciones comentadas, sin secretos
+├── .github/workflows/       # Integridad y seguridad
 ├── docs/revision-blog.md    # Revisión editorial y técnica
 ├── netlify/functions/publish-scheduled.mjs # Reconstrucción diaria opcional
 ├── public/                  # Archivos públicos servidos sin transformación
@@ -98,6 +106,12 @@ Si `check` indica que falta `@astrojs/check` o `typescript`, comprueba que ambas
 │   ├── _redirects           # Miniaturas históricas en Netlify
 │   ├── fonts/               # Inter y su licencia
 │   └── img/                 # Recursos con URL pública fija
+├── scripts/
+│   ├── dev/astro-dev.mjs    # NODE_ENV explícito antes de iniciar Astro
+│   └── astro/
+│       ├── blog-build.mjs   # Avisos del HTML y fechas del sitemap
+│       ├── image-service.mjs # Optimización local con Sharp
+│       └── legacy-blog-images.mjs # Compatibilidad con URL históricas
 ├── src/
 │   ├── assets/              # SVG e iconos importados por los componentes
 │   ├── components/          # Componentes reutilizables
@@ -134,14 +148,10 @@ Si `check` indica que falta `@astrojs/check` o `typescript`, comprueba que ambas
 │   ├── styles/global.css    # Tailwind, Typography y estilos compartidos
 │   └── content.config.ts   # Colección y esquema del blog
 ├── tests/
-│   ├── publication.test.mjs # Filtros de publicación
-│   └── site.test.mjs        # Comprobaciones sobre dist/
-├── astro-dev.mjs            # Detecta NODE_ENV explícito antes de iniciar Astro
+│   ├── unit/                # Precarga y filtros de publicación
+│   └── site/site.test.mjs   # Comprobaciones sobre dist/
 ├── astro.config.mjs
 ├── astro.preview.config.mjs # Vista previa estática
-├── blog-build.mjs           # Avisos del HTML y fechas del sitemap
-├── image-service.mjs        # Optimización local con Sharp
-├── legacy-blog-images.mjs   # Compatibilidad con URL históricas
 ├── tsconfig.json
 ├── package.json
 ├── pnpm-workspace.yaml
@@ -245,9 +255,9 @@ Astro valida las imágenes del frontmatter con `image()` y genera las variantes 
 
 Para las tarjetas, crea una composición 16:9 con un motivo reconocible, buen contraste y poco texto. Comprueba su legibilidad a 300 px. Si sirve también de portada decorativa, usa un único SVG de 1200 × 675 en `image` y omite `thumbnail`. Si la portada contiene una gráfica detallada, conserva las cifras y fuentes en el artículo y resume el tema en `thumbnail`. Las portadas decorativas de menos de 600 px usan la miniatura para redes si existe. Las páginas generales usan las imágenes `src/assets/social-*.svg` de 1200 × 630.
 
-El [servicio de imágenes](image-service.mjs) conserva el WebP simple original si la recodificación pesa más, las dimensiones coinciden y no se solicitó posición ni fondo. Esta comparación excluye los WebP extendidos, los cambios de tamaño y las conversiones de formato. Para evaluar el peso, compara las variantes del mismo ancho en `dist/_astro/` y revisa qué archivo descarga el navegador.
+El [servicio de imágenes](scripts/astro/image-service.mjs) conserva el WebP simple original si la recodificación pesa más, las dimensiones coinciden y no se solicitó posición ni fondo. Esta comparación excluye los WebP extendidos, los cambios de tamaño y las conversiones de formato. Para evaluar el peso, compara las variantes del mismo ancho en `dist/_astro/` y revisa qué archivo descarga el navegador.
 
-Reserva `public/` para URL fijas y `src/assets/` para recursos compartidos. Al terminar el build, [legacy-blog-images.mjs](legacy-blog-images.mjs) copia los originales de su lista a las rutas históricas sin consultar `draft`. Si cambias un archivo de esa lista, revisa su ruta de origen y las redirecciones de miniaturas en [public/_redirects](public/_redirects). Deja los artículos nuevos fuera de ambos archivos.
+Reserva `public/` para URL fijas y `src/assets/` para recursos compartidos. Al terminar el build, [legacy-blog-images.mjs](scripts/astro/legacy-blog-images.mjs) copia los originales de su lista a las rutas históricas sin consultar `draft`. Si cambias un archivo de esa lista, revisa su ruta de origen y las redirecciones de miniaturas en [public/_redirects](public/_redirects). Deja los artículos nuevos fuera de ambos archivos.
 
 ### Lectura y navegación
 
@@ -288,7 +298,7 @@ El layout incluye `ClientRouter` y un enlace de teclado al contenido principal d
 
 ## RSS, sitemap y SEO
 
-Antes de generar el sitemap, [blog-build.mjs](blog-build.mjs) revisa el HTML de inicio, perfil y blog. Avisa si faltan títulos o descripciones, si se repiten entre páginas, si hay más o menos de un `h1` o si faltan la imagen social absoluta, la fecha del artículo o el atributo `alt`. También comprueba las rutas relativas que empiezan por `/blog/` y compara la canónica con la URL del JSON-LD y la última miga de pan de cada artículo. Estas comprobaciones locales no evalúan los enlaces externos, la calidad del texto alternativo ni la elegibilidad para resultados enriquecidos.
+Antes de generar el sitemap, [blog-build.mjs](scripts/astro/blog-build.mjs) revisa el HTML de inicio, perfil y blog. Avisa si faltan títulos o descripciones, si se repiten entre páginas, si hay más o menos de un `h1` o si faltan la imagen social absoluta, la fecha del artículo o el atributo `alt`. También comprueba las rutas relativas que empiezan por `/blog/` y compara la canónica con la URL del JSON-LD y la última miga de pan de cada artículo. Estas comprobaciones locales no evalúan los enlaces externos, la calidad del texto alternativo ni la elegibilidad para resultados enriquecidos.
 
 El sitemap toma `lastmod` de la fecha de actualización del artículo y, si no existe, de su fecha de publicación. Al cambiar sustancialmente el contenido, actualiza `updatedAt`. Las páginas generales no reciben una fecha artificial de compilación.
 

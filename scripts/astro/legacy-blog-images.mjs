@@ -26,7 +26,7 @@ export default {
         const destination = new URL(path, dir);
         await mkdir(destination, { recursive: true });
         for (const file of files) {
-          const source = new URL(`./src/data/blog/${article}/${file}`, import.meta.url);
+          const source = new URL(`../../src/data/blog/${article}/${file}`, import.meta.url);
           await copyFile(source, new URL(file, destination));
         }
       }
