@@ -97,7 +97,7 @@ const items = posts?.map(({ slug, title }, index) => ({
     url: new URL(getPostUrl(slug), canonicalURL).href,
   }));
 const pageData = {
-  "@type": isProfile ? "ProfilePage" : path === '/' ? "WebSite" : "CollectionPage",
+  "@type": isProfile ? "ProfilePage" : path === '/' ? "WebSite" : posts ? "CollectionPage" : "WebPage",
   name: path === '/' ? SITE_DATA.name : title,
   url: canonicalURL, description, inLanguage: SITE_LOCALE.html,
   ...(isProfile ? { mainEntity: author } : { author }),

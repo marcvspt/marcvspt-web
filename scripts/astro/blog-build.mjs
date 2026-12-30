@@ -39,7 +39,7 @@ export const blogBuild = {
       const descriptions = new Map();
       const paths = new Set(pages.map(({ pathname }) => '/' + pathname.replace(/^\/+|\/+$/g, '')));
       for (const path of paths) {
-        if (path !== '/' && path !== '/about' && !/^\/blog(?:\/|$)/.test(path)) continue;
+        if (path !== '/' && path !== '/about' && path !== '/legal' && !/^\/blog(?:\/|$)/.test(path)) continue;
         const url = new URL(path.slice(1) + (path === '/' ? '' : '/') + 'index.html', dir);
         if (!url.href.startsWith(dir.href)) continue;
         let html;

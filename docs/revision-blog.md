@@ -2,7 +2,7 @@
 
 ## Búsqueda y vigencia
 
-El catálogo público tiene 11 artículos. Hay dos programados y un borrador. Estas consultas son propuestas editoriales. Sin datos de Search Console quedan pendientes las posiciones, las impresiones, los clics y la cobertura. Para medir cambios se pueden comparar periodos de 28 días por URL canónica y consulta, separando móvil y escritorio.
+El 25 de diciembre de 2026 el catálogo público tenía 11 artículos. Había dos programados y un borrador. Los estados y recuentos de esta revisión corresponden a ese corte. Estas consultas son propuestas editoriales. Sin datos de Search Console quedan pendientes las posiciones, las impresiones, los clics y la cobertura. Para medir cambios se pueden comparar periodos de 28 días por URL canónica y consulta, separando móvil y escritorio.
 
 | Artículo | Consulta propuesta | Intención y criterio de revisión |
 | --- | --- | --- |
@@ -32,8 +32,10 @@ Linux agrupa ocho publicaciones, Web, Debian y Python agrupan tres cada una. Lin
 - La [prueba de Google para VMEM](https://search.google.com/test/rich-results/result?id=1GF96-N00IBlJ5dpNQTtnQ) detectó dos elementos válidos, artículo y rutas de exploración. La prueba corresponde a la página pública anterior a estos cambios. No acredita indexación.
 - La página de VMEM y su JPEG de 20 019 bytes respondieron 200 al simular los identificadores de WhatsApp, LinkedInBot y Twitterbot. Falta comprobar caché y recortes en las aplicaciones.
 - Las ocho rutas de imágenes de `public/_redirects` respondieron 301 hacia los destinos previstos. Los ocho destinos respondieron 200 con WebP. Una ruta inexistente devolvió 404 y `noindex`.
-- En la guía de certificados a 2560 × 1080, la columna pública midió unos 818 px y quedó centrada sin desbordamiento horizontal. Tras recompilar, revisar el índice lateral a 1536 y 2560 px, el desplegable a 390 px y el visor con teclado. Revisar en desarrollo la portada del borrador a ambos lados de 640 px.
+- En la guía de certificados a 2560 × 1080, la columna pública midió unos 818 px y quedó centrada sin desbordamiento horizontal. Tras recompilar, revisar el índice lateral a 1536 y 2560 px, el desplegable a 390 px y el visor con teclado. Revisar en la [vista editorial](../README.md#vista-local-de-borradores-y-artículos-programados) la portada del borrador a ambos lados de 640 px.
 
 ### Dependencias
 
-De las nueve dependencias directas consultadas en GitHub, Astro 7.4.2 presentó dos avisos. El de [etiquetas dinámicas](https://github.com/advisories/GHSA-mh32-jxcr-mh9f) se corrigió en 7.4.5. En las tarjetas el encabezado procede de opciones internas h2 y h3. El del [endpoint de imágenes de Node](https://github.com/advisories/GHSA-r3h5-4585-7x3w) tiene corrección en Astro 7.4.7 y el sitio emplea el adaptador de Netlify. Conviene actualizar con `pnpm add -E astro@7.4.7` desde la raíz y validar el lockfile y el build. Queda pendiente la auditoría completa de las dependencias transitivas.
+De las nueve dependencias directas consultadas en GitHub, Astro 7.4.2 presentó dos avisos. El de [etiquetas dinámicas](https://github.com/advisories/GHSA-mh32-jxcr-mh9f) se corrigió en 7.4.5. En las tarjetas el encabezado procede de opciones internas h2 y h3. El del [endpoint de imágenes de Node](https://github.com/advisories/GHSA-r3h5-4585-7x3w) tiene corrección en Astro 7.4.7 y el sitio emplea el adaptador de Netlify.
+
+El [manifiesto](../package.json) ya declara una versión de Astro posterior a ambas correcciones. Para revisar el estado actual, sigue la [verificación local y de CI](../README.md#verificación). La revisión histórica no acredita una auditoría completa de las dependencias transitivas.

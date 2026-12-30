@@ -97,6 +97,17 @@ import XIcon from "@/assets/x.svg";
     </div>
 
     <div class="border-t border-slate-800 mt-12 pt-8 text-center">
+      <nav aria-label={SITE_PAGES.Legal.label} class="mb-4 flex flex-wrap justify-center gap-x-6 text-sm">
+        <a class="inline-flex min-h-11 items-center text-blue-300 underline-offset-4 hover:underline" href={SITE_PAGES.Legal.href}>
+          {TEXTS_GENERAL.legal.privacy}
+        </a>
+        <a class="inline-flex min-h-11 items-center text-blue-300 underline-offset-4 hover:underline" href={SITE_PAGES.Legal.href + '#cookies'}>
+          {TEXTS_GENERAL.legal.cookies}
+        </a>
+        <a class="inline-flex min-h-11 items-center text-blue-300 underline-offset-4 hover:underline" href={SITE_PAGES.Legal.href + '#terms'}>
+          {TEXTS_GENERAL.legal.terms}
+        </a>
+      </nav>
       <p class="text-slate-400">
         © {currentYear}. {TEXTS_GENERAL.footer.licenseIntro} <a
           href={LICENSE_LINK.href}
