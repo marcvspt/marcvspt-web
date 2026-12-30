@@ -1,10 +1,23 @@
-# Marcvspt Web
+# marcvspt-web
 
 Sitio personal y blog técnico de **Marcvs Pt**, dedicado a ciberseguridad, redes, Linux, análisis forense e infraestructura. Construido con Astro y publicado como sitio estático.
 
 **Sitio:** [www.marcvspt.tech](https://www.marcvspt.tech) · **Licencia:** [GPL-3.0-only](LICENSE)
 
-## Tecnologías
+## Qué puedes hacer
+
+- Consultar la trayectoria profesional, las habilidades y las formas de contacto de Marcvs Pt desde el [perfil](https://www.marcvspt.tech/about/).
+- Buscar guías y análisis por tema o etiqueta, ordenar por fecha y compartir la URL del catálogo con los filtros aplicados.
+- Consultar la [información legal](src/pages/legal.astro) desde el pie de cada página en `/legal/`. El aviso cubre el alojamiento en Netlify, la protección de Cloudflare, el contacto por correo y las condiciones de uso.
+- Seguir las publicaciones con un lector de [RSS](https://www.marcvspt.tech/rss.xml) o [preparar un artículo](#crear-y-publicar-un-artículo) en Markdown.
+
+## Cómo empezar
+
+Abre el [blog](https://www.marcvspt.tech/blog/), busca «Linux» y elige una categoría. Cambia entre lista y cuadrícula, abre un artículo y vuelve con el navegador para recuperar la búsqueda. En las guías antiguas, revisa el aviso de obsolescencia y el entorno descrito antes de aplicar los pasos.
+
+<a id="tecnologías"></a>
+
+## Tecnologías y arquitectura
 
 | Tecnología | Uso |
 | --- | --- |
@@ -19,27 +32,33 @@ Sitio personal y blog técnico de **Marcvs Pt**, dedicado a ciberseguridad, rede
 
 Las versiones concretas están en [package.json](package.json). La configuración de Astro usa `output: 'static'`.
 
+Astro valida los artículos de la colección, selecciona los publicados y genera páginas, imágenes y fuentes de sindicación durante el build. El navegador añade búsqueda, visor y acciones de lectura. La función programada de Netlify puede solicitar otro build al cambiar el día.
+
 ## Desarrollo local
 
 ### Requisitos
 
-- Node.js **24 o superior**.
-- pnpm **12.30.1**, fijado en `packageManager` de [package.json](package.json) para desarrollo y ambos flujos de CI.
+Usa Node.js **>=26.0.0** y **pnpm 12.31.0**, según `engines.node` y `packageManager` de [package.json](package.json). Para reproducir la versión principal de CI y Netlify, consulta [.nvmrc](.nvmrc).
 
-Ejecuta los comandos desde la raíz del repositorio:
+1. Desde la raíz del repositorio, ejecuta `pnpm install`.
+2. Para trabajar con el catálogo público puedes dejar el entorno sin configurar. Para revisar inéditos, prepara primero las [dos variables de desarrollo](#vista-local-de-borradores-y-artículos-programados).
+3. Ejecuta `pnpm run dev` y abre la URL que imprime la terminal. El puerto habitual es `4321`, pero la URL anunciada indica el puerto efectivo.
 
-```sh
-pnpm install
-pnpm run dev
-```
+## Variables de entorno
 
-El servidor de desarrollo usa normalmente `http://localhost:4321`; consulta la dirección que muestre la terminal.
+Consulta [.env.example](.env.example). Las opciones están comentadas. Configura solo las que necesites para cada entorno. Las variables del proceso tienen prioridad sobre los archivos que carga Node.
 
-### Variables de entorno
+| Variable | Finalidad | Obligatoria | Alcance | Entorno |
+| --- | --- | --- | --- | --- |
+| `NODE_ENV` | Identifica el entorno. El esquema usa `production` como respaldo | Explícita para funciones de desarrollo | Servidor | `development` en desarrollo, `production` en producción |
+| `DEV_BLOG_PREVIEW` | Incluye inéditos en la vista editorial. Por defecto `false` | Solo para esa vista | Servidor | Desarrollo |
+| `ASTRO_EXPLICIT_DEVELOPMENT` | Registra si se indicó `development` antes de arrancar Astro | Interna, se calcula automáticamente | Servidor | Precarga de desarrollo |
+| `SITE_URL` | Origen público para canónicas, redes, RSS, robots y sitemap | Opcional | Servidor, valor público | Desarrollo, build y pruebas del sitio |
+| `BLOG_DAILY_BUILD_HOOK` | Autoriza la [reconstrucción diaria](#reconstrucción-diaria-opcional) | Solo para activarla | Secreto de Functions | Producción |
 
-[.env.example](.env.example) documenta las opciones sin activarlas. El sitio público funciona sin un archivo `.env`. El esquema de [Astro](astro.config.mjs) siempre incluye `NODE_ENV` con `production` como respaldo. Cada función de desarrollo requiere `NODE_ENV=development` explícito y una bandera propia con prefijo `DEV_`, desactivada por defecto.
+[Astro](astro.config.mjs) declara los campos de servidor con `envField` en `env.schema`. El blog los consume desde `astro:env/server`. La configuración resuelve `site` antes, desde el entorno del proceso. La función independiente usa `process.env`.
 
-En Astro se declaran las variables con `envField` en `env.schema` y se leen desde `astro:env/server`. Los scripts independientes pueden usar las API nativas de Node. Por ejemplo, la [función de Netlify](#reconstrucción-diaria-opcional) lee el secreto opcional `BLOG_DAILY_BUILD_HOOK` con `process.env`.
+Para simular producción localmente, puedes guardar `NODE_ENV=production` y `SITE_URL=https://marcvspt.example/` en `.env.production`. Tanto `build` como `test:site` cargan ese archivo opcional. Usa un origen HTTP o HTTPS sin ruta, credenciales, consulta ni fragmento. Si se omite, se usa [el dominio del sitio](https://www.marcvspt.tech/).
 
 ### Vista local de borradores y artículos programados
 
@@ -54,120 +73,59 @@ DEV_BLOG_PREVIEW=true
 
 En PowerShell también se pueden definir `$env:NODE_ENV = 'development'` y `$env:DEV_BLOG_PREVIEW = 'true'` antes de iniciar el servidor. La terminal tiene prioridad sobre `.env`. La precarga comprueba `NODE_ENV` antes de que Astro le asigne un valor automático. Evita exponer el servidor de desarrollo a otras personas.
 
-Las tarjetas y los artículos llevan la etiqueta «Borrador» o «Programado». Estas páginas usan `noindex` y omiten las acciones de compartir. El RSS, el build y `pnpm run preview` conservan el filtro público. Para volver a la vista pública, establece `DEV_BLOG_PREVIEW=false` donde la activaste y reinicia el servidor.
+Las tarjetas y los artículos llevan la etiqueta «Borrador» o «Programado». Estas páginas usan `noindex` y omiten las acciones de compartir. Si falta cualquiera de las dos condiciones se aplica el filtro público, igual que en el RSS, el build, el sitemap y `pnpm run preview`. Para volver a la vista pública, establece `DEV_BLOG_PREVIEW=false` donde la activaste y reinicia el servidor.
 
-### Comandos
+## Comandos
 
-| Comando | Propósito |
-| --- | --- |
-| `pnpm install` | Instalar las dependencias del proyecto |
-| `pnpm run dev` | Iniciar el servidor de desarrollo |
-| `pnpm run check` | Comprobar tipos y diagnósticos de archivos Astro y TypeScript |
-| `pnpm run test` | Probar la precarga de desarrollo, el filtro de publicación y la vista editorial sin depender de `dist/` |
-| `pnpm run build` | Generar la salida de producción en `dist/` |
-| `pnpm run test:site` | Revisar el HTML de `dist/`, enlaces internos y de compartir, accesibilidad básica, RSS, sitemap, JSON-LD e imágenes sociales |
-| `pnpm audit --audit-level high` | Revisar las dependencias con el mismo umbral de gravedad que la integración continua |
-| `pnpm run preview` | Revisar localmente el último build; requiere generarlo primero |
-| `pnpm run astro --help` | Consultar los comandos de la CLI de Astro |
+Desde la raíz, usa los siguientes comandos. Las rutas de los archivos de entorno ya están en [package.json](package.json). Ninguno de estos comandos despliega el sitio.
 
-### Validación de cambios
+| Comando | Finalidad | Requisitos y efectos |
+| --- | --- | --- |
+| `pnpm install` | Preparar el entorno local | Instala dependencias y puede actualizar el lockfile |
+| `pnpm install --frozen-lockfile` | Reproducir la instalación de CI | Requiere un lockfile coherente y lo conserva |
+| `pnpm run dev` | Desarrollar y revisar borradores | Carga `.env` si existe, ejecuta la precarga e inicia Astro |
+| `pnpm run build` | Generar la versión de producción | Actualiza `dist/` con el entorno de producción |
+| `pnpm run preview` | Servir el sitio estático localmente | Requiere un build previo. Usa [astro.preview.config.mjs](astro.preview.config.mjs) |
+| `pnpm run check` | Diagnosticar Astro y TypeScript | Requiere las dependencias de desarrollo. Compatibilidad pendiente con TypeScript 7 |
+| `pnpm run test` | Probar precarga, publicación, vista editorial y función diaria | Usa datos ficticios sin red, archivos de entorno ni `dist/` |
+| `pnpm run test:site` | Revisar HTML, enlaces, accesibilidad básica, RSS, robots, sitemap, JSON-LD e imágenes sociales | Lee el build reciente y `public/_redirects` con el mismo entorno del build |
+| `pnpm run ci` | Reproducir la integración continua | Instala con el lockfile congelado, ejecuta las pruebas y regenera `dist/` |
+| `pnpm run security` | Revisar dependencias, código y secretos | Requiere Git, Docker en ejecución con contenedores Linux y acceso al registro de paquetes |
+| `pnpm run astro --help` | Consultar la CLI de Astro | Requiere Astro instalado |
+| `pnpm audit --audit-level high` | Consultar avisos de dependencias | Requiere red y falla ante avisos altos o críticos |
 
-Desde la raíz, ejecuta los comandos en este orden. Si falla un paso, corrígelo antes de continuar para evitar revisar una compilación anterior.
+<a id="estructura-del-proyecto"></a>
 
-```sh
-pnpm run test
-pnpm run build
-pnpm run test:site
-```
-
-Las pruebas de `tests/unit/` usan datos ficticios y se ejecutan antes del build. Las de `tests/site/` leen `dist/` y `public/_redirects` desde la raíz. Cada comando descubre los archivos `*.test.mjs` de su carpeta y subcarpetas.
-
-Por separado, `pnpm run check` ejecuta `astro check` localmente para diagnosticar Astro y TypeScript. Su compatibilidad con TypeScript 7 está pendiente.
-
-En cada push y pull request se ejecutan dos flujos independientes de GitHub Actions. Netlify gestiona el despliegue.
-
-- [Integridad del sitio](.github/workflows/ci.yml) ejecuta la secuencia anterior con Node.js 24, pnpm 12.30.1 y el lockfile congelado. El paso `pnpm run check` queda comentado hasta que `astro check` sea compatible con TypeScript 7. El build no sustituye el diagnóstico de tipos.
-- [Seguridad](.github/workflows/security.yml) ejecuta tres trabajos en paralelo. `pnpm audit --audit-level high` falla ante vulnerabilidades conocidas altas o críticas. Bearer CLI analiza el código sin clave de API y omite los fragmentos de código en el informe. TruffleHog busca posibles secretos en los commits nuevos o en todo el historial alcanzable si falta una base válida. Se ejecuta sin red y muestra solo el detector, el archivo y el commit de cada hallazgo. Ambos analizadores fallan si encuentran coincidencias, que requieren revisión.
-
-Las comprobaciones de HTML detectan errores en los patrones de marcado del proyecto. Se complementan con revisión manual de teclado, contraste, zoom, visor y lectura en móvil. Las pruebas de enlaces se limitan al sitio y a los destinos históricos incluidos en el build. La respuesta HTTP de las redirecciones se comprueba en Netlify.
-
-La [revisión del blog](docs/revision-blog.md) recoge criterios de vigencia, temas de búsqueda y comprobaciones de producción.
-
-**Trabajo con agentes:** el propietario ejecuta todos los comandos de pnpm y las instalaciones. Los agentes indican qué ejecutar y para qué, sin usar otras herramientas para eludir esa regla. Las instrucciones completas están en [AGENTS.md](AGENTS.md).
-
-Si `check` indica que falta `@astrojs/check` o `typescript`, comprueba que ambas figuren en las `devDependencies` de [package.json](package.json) y ejecuta `pnpm install --frozen-lockfile` desde la raíz para restaurar las versiones del proyecto.
-
-## Estructura del proyecto
+## Organización del proyecto
 
 ```text
 .
-├── .env.example             # Opciones comentadas, sin secretos
 ├── .github/workflows/       # Integridad y seguridad
+├── .nvmrc                   # Versión principal de Node para CI y Netlify
 ├── docs/revision-blog.md    # Revisión editorial y técnica
-├── netlify/functions/publish-scheduled.mjs # Reconstrucción diaria opcional
-├── public/                  # Archivos públicos servidos sin transformación
-│   ├── favicon.svg
-│   ├── _headers             # Caché de recursos en Netlify
-│   ├── _redirects           # Miniaturas históricas en Netlify
-│   ├── fonts/               # Inter y su licencia
-│   └── img/                 # Recursos con URL pública fija
+├── netlify/functions/       # Reconstrucción diaria opcional
+├── public/                  # URL fijas, fuentes, _headers y _redirects
 ├── scripts/
-│   ├── dev/astro-dev.mjs    # NODE_ENV explícito antes de iniciar Astro
-│   └── astro/
-│       ├── blog-build.mjs   # Avisos del HTML y fechas del sitemap
-│       ├── image-service.mjs # Optimización local con Sharp
-│       └── legacy-blog-images.mjs # Compatibilidad con URL históricas
+│   ├── ci/                  # Integridad y seguridad en local y GitHub Actions
+│   ├── dev/                 # Precarga de desarrollo
+│   └── astro/               # HTML, sitemap, Sharp e imágenes históricas
 ├── src/
-│   ├── assets/              # SVG e iconos importados por los componentes
-│   ├── components/          # Componentes reutilizables
-│   │   ├── BlogPosts.astro  # Recientes y destacados de la portada
-│   │   └── PostCard.astro   # Tarjetas de recientes, destacados y catálogo
-│   ├── data/blog/
-│   │   └── <slug>/          # index.md e imágenes del artículo
-│   ├── layouts/
-│   │   ├── BaseLayout.astro
-│   │   └── BlogPostLayout.astro
-│   ├── pages/               # Rutas del sitio
-│   │   ├── index.astro
-│   │   ├── about.astro
-│   │   ├── 404.astro
-│   │   ├── blog/
-│   │   │   ├── category/[category].astro
-│   │   │   ├── index.astro
-│   │   │   └── [...slug].astro
-│   │   ├── robots.txt.ts
-│   │   └── rss.xml.ts
-│   ├── lib/
-│   │   ├── site.ts          # Marca y configuración regional
-│   │   ├── navigation.ts    # Páginas y orden de navegación
-│   │   ├── links.ts         # Redes, recursos externos y licencia
-│   │   ├── profile.ts       # Habilidades y experiencia
-│   │   ├── texts.ts         # Textos generales, fuera del Markdown
-│   │   ├── types/           # Contratos de sitio, perfil y blog
-│   │   ├── blog/
-│   │   │   ├── content.ts   # Artículos publicados y datos de tarjetas
-│   │   │   ├── publication.ts # Estados, fecha de corte y vista editorial
-│   │   │   ├── presentation.ts # URL y formato de fechas y lectura
-│   │   │   └── sort.ts      # Opciones y comparadores del catálogo
-│   │   └── ui/               # blog-search.ts y article.ts para las interacciones
-│   ├── styles/global.css    # Tailwind, Typography y estilos compartidos
-│   └── content.config.ts   # Colección y esquema del blog
-├── tests/
-│   ├── unit/                # Precarga y filtros de publicación
-│   └── site/site.test.mjs   # Comprobaciones sobre dist/
-├── astro.config.mjs
-├── astro.preview.config.mjs # Vista previa estática
-├── tsconfig.json
-├── package.json
-├── pnpm-workspace.yaml
-├── AGENTS.md
-├── CONTRIBUTING.md
-└── README.md
+│   ├── assets/              # Imágenes compartidas
+│   ├── components/          # Tarjetas y otros componentes reutilizables
+│   ├── data/blog/<slug>/    # index.md e imágenes de cada artículo
+│   ├── layouts/             # BaseLayout y BlogPostLayout
+│   ├── lib/                 # Datos, tipos, lógica del blog y navegador en ui/
+│   ├── pages/               # Rutas, RSS y robots
+│   ├── styles/global.css    # Tailwind y Typography
+│   └── content.config.ts    # Colección y esquema del blog
+├── tests/                   # unit/ y site/
+├── astro.config.mjs         # Desarrollo y producción
+└── astro.preview.config.mjs # Vista previa estática
 ```
 
 El árbol resume los archivos principales. `dist/`, `.astro/`, `.netlify/` y `node_modules/` son directorios generados y no deben editarse manualmente.
 
-## Textos del sitio
+### Textos del sitio
 
 Los textos ajenos al Markdown se centralizan en `src/lib/texts.ts`, dentro de `TEXTS_GENERAL`, agrupados por sección. Incluye textos de interfaz, accesibilidad, metadatos, datos personales y mensajes del navegador. Para cambiarlos o añadirlos, edita ese catálogo e impórtalo mediante `@/lib/texts.ts`. Los textos con parámetros usan funciones, como `TEXTS_GENERAL.post.readTime(minutes)`.
 
@@ -175,11 +133,11 @@ Las URL e identificadores viven en `src/lib/navigation.ts` y `src/lib/links.ts`;
 
 `SITE_LOCALE` en `src/lib/site.ts` reúne el idioma del HTML y RSS y la configuración regional de fechas y búsqueda. Las fechas editoriales se muestran en UTC para conservar su día. Todavía no hay selección de idioma ni rutas por idioma. El contenido y frontmatter de los artículos siguen en Markdown y quedan fuera del catálogo. Los tipos del blog derivan de la colección, según el patrón de [colecciones de Astro](https://docs.astro.build/en/guides/content-collections/).
 
-## Crear y publicar un artículo
+### Crear y publicar un artículo
 
 Los artículos se redactan en tercera persona o con construcciones impersonales con «se». La misma convención se aplica al título, la descripción, los subtítulos, los pasos y los textos alternativos. Conserva intactos los comandos, el código, las salidas de consola y las citas literales.
 
-### Preparar el borrador
+#### Preparar el borrador
 
 1. Crea `src/data/blog/configurar-firewall-linux/index.md` y guarda las imágenes del artículo en esa carpeta.
 2. Usa un nombre de carpeta descriptivo en minúsculas y con guiones. El ejemplo se publica en `/blog/configurar-firewall-linux/`. Conserva el nombre de la carpeta si cambia el título para mantener la URL.
@@ -207,7 +165,7 @@ Se compara el puerto del servicio SSH con los puertos de destino de las reglas d
 ![Regla de entrada con el puerto de SSH resaltado](./reglas.webp)
 ```
 
-### Redactar el contenido
+#### Redactar el contenido
 
 [BlogPostLayout.astro](src/layouts/BlogPostLayout.astro) ya muestra el título como `h1`, la descripción, los datos del artículo y la portada. Abre el cuerpo con el problema, una situación concreta o un dato relevante. Usa `##` para las secciones y `###` para los apartados.
 
@@ -217,7 +175,7 @@ Se compara el puerto del servicio SSH con los puertos de destino de las reglas d
 
 Como ejemplos de redacción, consulta el [análisis de cifras de CVE](src/data/blog/casi-un-ano-de-cve-en-30-dias-que-esta-pasando/index.md) y la [guía para desplegar Astro en Dokploy](src/data/blog/desplegar-proyecto-astro-dokploy/index.md).
 
-### Frontmatter
+#### Frontmatter
 
 El esquema se define en [src/content.config.ts](src/content.config.ts).
 
@@ -240,7 +198,7 @@ El esquema se define en [src/content.config.ts](src/content.config.ts).
 
 Cada valor distinto de `category` crea un filtro. Revisa las categorías existentes y respeta su ortografía. Ordena las etiquetas por relevancia. El catálogo muestra hasta dos distintas de la categoría y busca en todas.
 
-### Portada e imágenes del cuerpo
+#### Portada e imágenes del cuerpo
 
 Respeta las mayúsculas en las rutas relativas. Para las capturas con texto pequeño conviene partir de PNG o WebP sin pérdida. Si la portada es una gráfica o un diagrama, describe su mensaje en `imageAlt`. Este ejemplo usa un SVG local.
 
@@ -264,13 +222,13 @@ El [servicio de imágenes](scripts/astro/image-service.mjs) conserva el WebP sim
 
 Reserva `public/` para URL fijas y `src/assets/` para recursos compartidos. Al terminar el build, [legacy-blog-images.mjs](scripts/astro/legacy-blog-images.mjs) copia los originales de su lista a las rutas históricas sin consultar `draft`. Si cambias un archivo de esa lista, revisa su ruta de origen y las redirecciones de miniaturas en [public/_redirects](public/_redirects). Deja los artículos nuevos fuera de ambos archivos.
 
-### Lectura y navegación
+#### Lectura y navegación
 
 El índice aparece a partir de tres encabezados de nivel 2. Desde 1536 px se muestra en un lateral y resalta la sección activa. En pantallas más estrechas se usa un desplegable con un enlace «Volver al índice» al final del texto. Con JavaScript se pueden copiar bloques de código y ampliar imágenes con texto alternativo que no estén dentro de un enlace o botón.
 
 La categoría enlaza a su archivo cuando reúne tres publicaciones. En los demás casos abre el catálogo filtrado. Los enlaces al artículo anterior, al siguiente y a los tres relacionados como máximo solo apuntan a publicaciones públicas. Las recomendaciones consideran la categoría y dan más peso a las etiquetas menos frecuentes.
 
-### Borradores y publicación
+#### Borradores y publicación
 
 - Usa `draft: true` mientras preparas el artículo. Para revisarlo sin cambiar su estado ni su fecha, usa la [vista local de borradores y artículos programados](#vista-local-de-borradores-y-artículos-programados).
 - Para publicar, cambia a `draft: false` u omite el campo. El artículo se incluye en el primer build iniciado a partir de las 00:00 UTC de `publishedAt`. Hasta entonces queda fuera del inicio, las rutas, el catálogo, el RSS y el sitemap. Una web estática requiere un nuevo despliegue para reflejar el cambio. La fecha de corte se fija al cargar el módulo, por lo que puede hacer falta reiniciar el servidor local al cambiar el día.
@@ -281,17 +239,14 @@ La categoría enlaza a su archivo cuando reúne tres publicaciones. En los demá
 
 Publicar o actualizar contenido requiere generar y desplegar de nuevo el sitio.
 
-## Configuración y convenciones
+### Configuración y convenciones
 
-### Datos y dominio
+#### Datos y dominio
 
 - En `TEXTS_GENERAL.pages`, usa `label` para el menú y `title` para el título descriptivo de la página. En `src/lib/profile.ts`, el orden de `PROFESSIONAL_EXPERIENCE` determina el orden de la trayectoria en la página personal.
-- En Netlify, conserva `NODE_ENV` y añade `SITE_URL=https://www.marcvspt.tech/` en el ámbito **Builds** de producción, con **Contains secret** desmarcado para `SITE_URL`. Vuelve a desplegar para aplicar el cambio.
-- `astro.config.mjs` lee `SITE_URL` del entorno del proceso y valida que sea un origen HTTP o HTTPS sin ruta, credenciales, consulta ni fragmento. Si se omite, usa `https://www.marcvspt.tech/`. La propiedad `site` resultante alimenta las canónicas, Open Graph, los enlaces para compartir, el RSS, robots y el sitemap.
-- En desarrollo, `pnpm run dev` precarga `.env` con `NODE_ENV=development`. Para producción local, `pnpm run build` y `pnpm run test:site` precargan `.env.production` si existe. Define allí `NODE_ENV=production` y `SITE_URL=https://www.marcvspt.tech/`. Las variables de la terminal tienen prioridad. Ambos archivos locales quedan fuera de Git.
 - `src/lib/blog/content.ts` centraliza el filtro de borradores y fechas futuras, el orden por fecha de publicación y los datos de tarjetas. `src/lib/blog/presentation.ts` construye URL y formatea fechas y tiempos de lectura; las fechas visibles se muestran en español de México usando UTC. El catálogo ordena y calcula promedios directamente desde `readTimeMinutes`, sin extraer números de textos.
 
-### Imports, estilos y navegación
+#### Imports, estilos y navegación
 
 Usa los alias definidos en `tsconfig.json`: `@/pages/`, `@/components/`, `@/layouts/`, `@/lib/`, `@/assets/` y `@/styles/`. Incluye la extensión real (`.ts`, `.astro`, `.svg`, `.css`) e importa el archivo concreto, sin barrels ni reexportaciones de conveniencia. Solo existen los patrones configurados; `@/` no es un alias genérico para cualquier archivo. `astro.config.mjs` usa rutas relativas compatibles con Node.
 
@@ -303,7 +258,19 @@ El logo completo está en `src/assets/marcvspt.svg` y el icono independiente en 
 
 El layout incluye `ClientRouter` y un enlace de teclado al contenido principal de cada página. El menú móvil se abre con `details` y `summary`. El cierre con Escape, el buscador y el botón para copiar enlaces de artículos se inicializan con `astro:page-load` y limpian sus eventos antes de reemplazar la página. El buscador consulta título, descripción, categoría y etiquetas sin exigir tildes. Los parámetros `category`, `q`, `sort`, `view` y `page` permiten compartir el estado del catálogo y recuperarlo al volver con el navegador. Con JavaScript se muestran lotes de 18 resultados. Sin JavaScript se ve el catálogo completo. Las categorías con tres o más artículos publicados tienen archivo estático en `/blog/category/<slug>/`. Las opciones de orden se definen en `src/lib/blog/sort.ts`.
 
-## RSS, sitemap y SEO
+## API e integraciones
+
+Los [documentos públicos de sindicación y rastreo](#seo-y-rastreo) se consultan sin autenticación. Los [enlaces sociales](#open-graph-y-botones-para-compartir) abren el formulario de cada red.
+
+La [función programada](netlify/functions/publish-scheduled.mjs) termina sin hacer solicitudes si falta el secreto. Solo acepta un hook de `https://api.netlify.com` con ruta `/build_hooks/<id>` y sin credenciales de usuario en la URL. Envía un `POST` con `{}` y rechaza redirecciones. Una URL inválida, un fallo de conexión o una respuesta fuera de 2xx producen un error sin revelar el hook.
+
+## Seguridad y privacidad
+
+Mantén `.env` y `.env.*` fuera de Git salvo el ejemplo comentado. Guarda el hook exclusivamente en Functions. Evita incluir credenciales en capturas, registros o contenido público. El filtro editorial controla qué páginas se generan. Los archivos de `public/` y los originales de la lista histórica se publican independientemente de `draft`.
+
+<a id="rss-sitemap-y-seo"></a>
+
+## SEO y rastreo
 
 Antes de generar el sitemap, [blog-build.mjs](scripts/astro/blog-build.mjs) revisa el HTML de inicio, perfil y blog. Avisa si faltan títulos o descripciones, si se repiten entre páginas, si hay más o menos de un `h1` o si faltan la imagen social absoluta, la fecha del artículo o el atributo `alt`. También comprueba las rutas relativas que empiezan por `/blog/` y compara la canónica con la URL del JSON-LD y la última miga de pan de cada artículo. Estas comprobaciones locales no evalúan los enlaces externos, la calidad del texto alternativo ni la elegibilidad para resultados enriquecidos.
 
@@ -315,7 +282,7 @@ El sitemap toma `lastmod` de la fecha de actualización del artículo y, si no e
 | `/sitemap-index.xml` | Integración `@astrojs/sitemap` | Índice de los archivos de sitemap generados durante el build |
 | `/robots.txt` | `src/pages/robots.txt.ts` | Permite el rastreo y anuncia la URL del índice del sitemap |
 
-El índice referencia archivos como `/sitemap-0.xml`. Las rutas de los artículos se generan con `getStaticPaths()` y excluyen borradores, por lo que estos tampoco se incluyen en el sitemap.
+El índice referencia archivos como `/sitemap-0.xml`. Las rutas de los artículos se generan con `getStaticPaths()` y excluyen borradores y artículos futuros en el build, por lo que estos tampoco se incluyen en el sitemap.
 
 `BaseLayout.astro` anuncia el sitemap y el RSS en el HTML para que los lectores de feeds puedan descubrir `/rss.xml`. Genera por defecto una URL canónica para cada página, incluidos los artículos, a partir del dominio y la ruta, sin parámetros de búsqueda. También permite indicar una canónica explícita mediante la prop `canonical`.
 
@@ -339,36 +306,56 @@ Los destinos se definen en `getArticleShareLinks` de [links.ts](src/lib/links.ts
 
 Incluso desde `localhost`, los botones apuntan al dominio público configurado en `astro.config.mjs`. Para revisar una portada nueva antes del despliegue, busca la ruta de `og:image` en el HTML y abre esa ruta en el servidor de vista previa. Las redes solo podrán consultar la nueva versión cuando la página y el JPEG estén disponibles públicamente.
 
-## Build y despliegue
+<a id="validación-de-cambios"></a>
 
-El destino configurado es **Netlify**, con `@astrojs/netlify` y salida estática. Para generar y revisar la versión de producción:
+## Verificación
+
+### Pruebas locales
+
+Desde la raíz, ejecuta los comandos en este orden. Si falla un paso, corrígelo antes de continuar para evitar revisar una compilación anterior.
 
 ```sh
+pnpm run test
 pnpm run build
-pnpm run preview
+pnpm run test:site
 ```
 
-En la configuración del proyecto en Netlify, usa:
+Cada comando de pruebas descubre los archivos `*.test.mjs` de su carpeta y subcarpetas mediante `node:test`.
 
-| Ajuste | Valor |
-| --- | --- |
-| Comando de build | `pnpm run build` |
-| Directorio de publicación | `dist` |
-| Node.js | Compatible con `engines.node` de `package.json` |
+- En `tests/unit/`, la [prueba de la función diaria](tests/unit/publish-scheduled.test.mjs) simula el entorno y las solicitudes HTTP. Comprueba el horario, la ausencia de configuración, los destinos inválidos y los errores sin solicitar un build real.
+- En `tests/site/`, las [pruebas del sitio](tests/site/site.test.mjs) leen `dist/` y `public/_redirects` desde la raíz. Comprueban que el inicio anuncie el RSS y el sitemap, que `robots.txt` apunte al índice y que este incluya todos los mapas generados. También comparan los dominios y las rutas con el HTML.
 
-`pnpm run preview` usa [astro.preview.config.mjs](astro.preview.config.mjs) para servir los archivos estáticos de `dist/` con Astro. El adaptador de Netlify no admite `astro preview` directamente. Esta vista local no ejecuta funciones de Netlify ni reproduce sus reglas de cabeceras y redirecciones. El build y el despliegue conservan `astro.config.mjs` con el adaptador de Netlify.
+Por separado, `pnpm run check` ejecuta `astro check` localmente para diagnosticar Astro y TypeScript. Su compatibilidad con TypeScript 7 está pendiente.
 
-### Reconstrucción diaria opcional
+### Antes de enviar cambios
 
-La función [publish-scheduled.mjs](netlify/functions/publish-scheduled.mjs) está programada a las 00:10 UTC. Sin `BLOG_DAILY_BUILD_HOOK` termina sin pedir un build. Para activarla se crea un [build hook de Netlify](https://docs.netlify.com/build/configure-builds/build-hooks/) de la rama de producción y se guarda su URL como variable privada `BLOG_DAILY_BUILD_HOOK` de Functions en producción. No se incluye la URL en el repositorio. Se debe desplegar de nuevo después de configurar o retirar la variable.
+Desde la raíz, ejecuta ambos comandos por separado. Cada uno devuelve un código distinto de cero si falla alguna comprobación.
 
-Al activarla se solicita una compilación diaria, incluso sin novedades. Consume cuota y puede publicar otros cambios de la rama seleccionada. Revisa el historial de [funciones programadas](https://docs.netlify.com/build/functions/scheduled-functions/) y de despliegues. Sin automatización se puede hacer un despliegue normal al llegar la fecha.
+```sh
+pnpm run ci
+pnpm run security
+```
 
-`public/_headers` establece caché prolongada para `/_astro/` y la fuente versionada. Al sustituir la fuente, cambia el nombre del archivo y actualiza la regla de caché, la URL de `@font-face` en `src/styles/global.css` y la precarga de `src/layouts/BaseLayout.astro`.
+`pnpm run ci` ejecuta `pnpm install --frozen-lockfile`, `test`, `build` y `test:site` en orden. Se detiene en el primer error. El build y las pruebas del sitio usan `NODE_ENV=production` y `SITE_URL=https://marcvspt.example/` aunque haya otros valores en la terminal o en `.env.production`. Para recuperar las URL habituales en `dist/`, ejecuta `pnpm run build` de nuevo.
+
+`pnpm run security` comprueba Docker con `docker info`. Si falta, instala Docker Desktop o Docker Engine. Si no responde, inicia el servicio y revisa los permisos. La auditoría de pnpm usa la red y Docker descarga las imágenes de GHCR si faltan. Bearer y TruffleHog revisan una copia temporal de los archivos regulares de Git con los cambios actuales, incluidos los nuevos sin ignorar. La copia se elimina al finalizar. TruffleHog también revisa los commits desde la referencia local de seguimiento si es antecesora de `HEAD`. Sin una base válida revisa todo el historial disponible. El comando no actualiza las referencias remotas.
+
+Para repetir un trabajo de GitHub por separado, usa `pnpm run security dependencies` (auditoría sin Docker), `pnpm run security code` (Bearer) o `pnpm run security secrets` (historial Git). La revisión adicional de secretos en archivos sin commit se ejecuta con el comando completo.
+
+### Integración continua
+
+En cada push y pull request se ejecutan dos flujos independientes de GitHub Actions. Netlify gestiona el despliegue.
+
+- [Integridad del sitio](.github/workflows/ci.yml) usa `pnpm install --frozen-lockfile` y ejecuta la secuencia anterior con `SITE_URL=https://marcvspt.example/` para comprobar también la canónica de inicio. El diagnóstico de tipos queda comentado en CI.
+- [Seguridad](.github/workflows/security.yml) ejecuta tres trabajos en paralelo. `pnpm audit --audit-level high` falla ante vulnerabilidades conocidas altas o críticas. Bearer CLI analiza el código sin clave de API y omite los fragmentos de código en el informe. TruffleHog busca posibles secretos en los commits nuevos o en todo el historial alcanzable si falta una base válida. Se ejecuta sin red y muestra solo el detector, el archivo y el commit de cada hallazgo. Ambos analizadores fallan si encuentran coincidencias, que requieren revisión.
+
+Las comprobaciones de HTML detectan errores en los patrones de marcado del proyecto. Se complementan con revisión manual de teclado, contraste, zoom, visor y lectura en móvil. Las pruebas de enlaces se limitan al sitio y a los destinos históricos incluidos en el build. La respuesta HTTP de las redirecciones se comprueba en Netlify.
+
+La [revisión del blog](docs/revision-blog.md) recoge criterios de vigencia, temas de búsqueda y comprobaciones de producción.
 
 ### Validación manual
 
-Después del build, comprueba en el preview:
+Después del build, ejecuta `pnpm run preview`. La configuración estática sirve solo `dist/` porque el adaptador de Netlify no proporciona servidor de preview. Las funciones, cabeceras y redirecciones requieren comprobación en Netlify.
 
 - Inicio, página personal, catálogo y artículos publicados.
 - Menú móvil al navegar entre páginas, apertura con y sin JavaScript, cierre con Escape y devolución del foco al control de apertura.
@@ -384,12 +371,44 @@ Tras el despliegue, comprueba la URL pública en la [prueba de resultados enriqu
 
 Estas comprobaciones las ejecuta el propietario. Generar el build no sustituye la revisión de las interacciones en el navegador.
 
-## Colaboración y mantenimiento
+<a id="build-y-despliegue"></a>
+
+## Despliegue
+
+Netlify utiliza [astro.config.mjs](astro.config.mjs) con `@astrojs/netlify` y salida estática. Configura el proyecto desde la raíz.
+
+| Ajuste | Valor |
+| --- | --- |
+| Comando de build | `pnpm run build` |
+| Directorio de publicación | `dist` |
+| Node.js para el build | [.nvmrc](.nvmrc), compartido con ambos flujos de CI. Consulta la [selección de versión en Netlify](https://docs.netlify.com/build/configure-builds/manage-dependencies/) |
+| pnpm | `packageManager` de [package.json](package.json) |
+| Variables de Builds en producción | Conserva `NODE_ENV` y configura `SITE_URL` con el origen público real y **Contains secret** desmarcado |
+
+Vuelve a desplegar para aplicar cambios de configuración. `public/_headers` establece caché prolongada para `/_astro/` y la fuente versionada. Al sustituir la fuente, cambia el nombre del archivo y actualiza la regla de caché, la URL de `@font-face` en `src/styles/global.css` y la precarga de `src/layouts/BaseLayout.astro`.
+
+### Reconstrucción diaria opcional
+
+La función [publish-scheduled.mjs](netlify/functions/publish-scheduled.mjs) está programada a las 00:10 UTC. Sin `BLOG_DAILY_BUILD_HOOK` termina sin pedir un build. Para activarla se crea un [build hook de Netlify](https://docs.netlify.com/build/configure-builds/build-hooks/) de la rama de producción y se guarda su URL como variable privada `BLOG_DAILY_BUILD_HOOK` de Functions en producción. No se incluye la URL en el repositorio. Se debe desplegar de nuevo después de configurar o retirar la variable.
+
+Al activarla se solicita una compilación diaria, incluso sin novedades. Consume cuota y puede publicar otros cambios de la rama seleccionada. Revisa el historial de [funciones programadas](https://docs.netlify.com/build/functions/scheduled-functions/) y de despliegues. Sin automatización se puede hacer un despliegue normal al llegar la fecha.
+
+## Solución de problemas
+
+- **El servidor usa otro puerto.** Abre la dirección indicada al arrancar en la terminal o en VS Code.
+- **Faltan inéditos.** Revisa las dos [variables editoriales](#vista-local-de-borradores-y-artículos-programados) en la terminal y en `.env`. Reinicia desarrollo tras cambiarlas o al cruzar la medianoche UTC.
+- **La canónica es incorrecta.** Revisa el origen y la prioridad de la terminal. Repite el build y la prueba del sitio sin cambiar el entorno entre pasos. Sin `SITE_URL` se omite la prueba específica de esa variable.
+- **La vista previa muestra contenido anterior.** Genera de nuevo `dist/` antes de iniciar la vista previa.
+- **Faltan diagnósticos.** Si `check` indica que falta `@astrojs/check` o `typescript`, comprueba que ambas figuren en las `devDependencies` de [package.json](package.json) y ejecuta `pnpm install --frozen-lockfile` desde la raíz para restaurar las versiones del proyecto.
+
+<a id="colaboración-y-mantenimiento"></a>
+
+## Colaboración
 
 Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para preparar contribuciones al sitio o al blog y seguir la convención de mensajes de commit.
 
-Consulta [AGENTS.md](AGENTS.md) antes de trabajar con un agente. Mantén este README y las instrucciones de agentes coherentes con el código. Cuando cambien de forma importante la arquitectura, tecnologías, alias, despliegue o flujo de trabajo, actualiza también `AGENTS.md` en la misma tarea.
+**Trabajo con agentes:** el propietario ejecuta todos los comandos de pnpm y las instalaciones. Los agentes indican qué ejecutar y para qué, sin usar otras herramientas para eludir esa regla. Las instrucciones completas están en [AGENTS.md](AGENTS.md).
 
 ## Licencia
 
-Este proyecto se distribuye bajo [GNU General Public License v3.0](LICENSE), con identificador `GPL-3.0-only`.
+Este proyecto se distribuye bajo [GNU General Public License v3.0](LICENSE), con identificador `GPL-3.0-only`. El [pie de página](src/components/Footer.astro) calcula el año durante el build y enlaza la licencia del repositorio.

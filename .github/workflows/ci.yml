@@ -13,11 +13,8 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run test
+      - run: pnpm run ci
       # Reactivar cuando astro check sea compatible con TypeScript 7.
       # - run: pnpm run check
-      - run: pnpm run build
-      - run: pnpm run test:site

@@ -17,11 +17,49 @@ export const TEXTS_GENERAL = {
             "title": "Artículos y laboratorios de ciberseguridad",
             "description": "Busca guías de configuración, análisis forense y seguridad web. Filtra los artículos por categoría y ordénalos por fecha o tiempo de lectura."
         },
+        "Legal": {
+            "label": "Información legal",
+            "title": "Privacidad y condiciones de uso",
+            "description": "Cómo se tratan los datos de navegación y contacto en Marcvs Pt, qué ocurre con las cookies y qué condiciones se aplican a las guías del blog."
+        },
         "About": {
             "label": "Sobre mí",
             "title": "Sobre mí y mi experiencia en ciberseguridad",
             "description": "Soy Marco, especialista en ciberseguridad. Conoce mi trayectoria en redes, inteligencia de amenazas, respuesta a incidentes y pentesting web."
         }
+    },
+    "legal": {
+        "privacy": "Privacidad",
+        "cookies": "Cookies",
+        "terms": "Condiciones de uso",
+        "intro": "Puedes leer el blog sin crear una cuenta ni facilitar tu correo. El sitio no utiliza cookies de publicidad ni de analítica.",
+        "controllerName": "Marco (Marcvs Pt)",
+        "controller": (name: string) => `${name} es el responsable del tratamiento de datos de este sitio. Para consultas de privacidad o para ejercer tus derechos, puedes escribir a`,
+        "visits": "Navegación y búsquedas",
+        "hosting": "Cloudflare recibe las solicitudes como proxy, aplica un cortafuegos web (WAF) y protege frente a ataques de denegación de servicio (DDoS). Netlify aloja el sitio y responde a las solicitudes que Cloudflare le reenvía.",
+        "logs": "Para entregar las páginas, detectar abusos y resolver errores, estos proveedores pueden registrar la dirección IP, la fecha y hora, la URL solicitada, datos del navegador y el resultado de la petición. Los datos de conexión son necesarios para servir la página.",
+        "search": "El buscador filtra los artículos en tu navegador. La búsqueda y los filtros quedan en la URL y pueden aparecer en el historial. Si compartes el enlace, quien lo reciba podrá verlos. Al abrirlo o recargar la página, estos datos pueden quedar en los registros de acceso. Evita buscar datos personales o secretos.",
+        "mail": "Contacto por correo",
+        "messages": "El enlace de contacto abre tu aplicación de correo. Solo si envías un mensaje, el responsable recibe en Gmail (Google) tu dirección, el nombre que muestre tu cuenta, el contenido y los adjuntos. Estos datos se usan para atender la consulta y darle seguimiento.",
+        "basis": "Base jurídica y conservación",
+        "interests": "Cuando resulta aplicable el Reglamento General de Protección de Datos (RGPD), el tratamiento se basa en el interés legítimo de mantener el sitio disponible y seguro y de responder a las consultas recibidas (art. 6.1.f), siempre que no prevalezcan tus derechos y libertades.",
+        "retention": "Los plazos de conservación de los registros dependen del tipo de evento, del plan y de la configuración de Cloudflare y Netlify. Los correos se conservan mientras sean necesarios para resolver la consulta y darle seguimiento. Si surge una reclamación, se conserva la información necesaria para atenderla durante el plazo legal aplicable.",
+        "transfers": "Transferencias internacionales",
+        "providers": "Cloudflare, Netlify y Google pueden tratar datos fuera del Espacio Económico Europeo, incluido Estados Unidos. Según el servicio y el destino, las garantías pueden incluir una decisión de adecuación o cláusulas contractuales tipo. Puedes solicitar una copia de las garantías aplicables por correo y consultar la documentación de cada proveedor.",
+        "cloudflare": "Acuerdo de tratamiento de datos de Cloudflare",
+        "netlify": "Acuerdo de tratamiento de datos de Netlify (PDF en inglés)",
+        "google": "Marcos de Google para la transferencia de datos",
+        "rights": "Tus derechos",
+        "objection": "Puedes oponerte al tratamiento basado en el interés legítimo por motivos relacionados con tu situación particular.",
+        "requests": "Cuando se aplique el RGPD, también puedes solicitar acceso, rectificación, supresión o limitación del tratamiento y, cuando corresponda, la portabilidad de tus datos. Indica en el correo qué solicitud deseas realizar. Puedes presentar una reclamación ante la autoridad de protección de datos de tu residencia habitual, de tu lugar de trabajo o del lugar de la posible infracción.",
+        "storage": "El blog no guarda identificadores de seguimiento en el navegador. Cloudflare puede usar cookies técnicas para proteger el acceso. Por ejemplo, si superas una verificación de seguridad, la cookie cf_clearance permite evitar que se repita. Su duración predeterminada es de 30 minutos y puede variar según la configuración.",
+        "blocking": "Puedes borrar o bloquear las cookies en tu navegador. Si bloqueas las de seguridad, es posible que se repita la verificación o que no puedas acceder a la página.",
+        "cookieLink": "Información sobre las cookies de Cloudflare",
+        "external": "Los enlaces a redes sociales, plataformas de apoyo y otros sitios abren servicios con sus propias políticas de privacidad y cookies. Al compartir un artículo, el servicio elegido puede recibir el enlace y el título. El blog no procesa pagos.",
+        "guides": "Las guías y los laboratorios tienen fines educativos. Las versiones y configuraciones pueden cambiar. Antes de aplicar un procedimiento, comprueba que sea adecuado para tu entorno y guarda una copia de seguridad.",
+        "authorization": "Realiza pruebas de seguridad únicamente en sistemas propios o con autorización expresa y dentro del alcance acordado. La publicación de una guía no autoriza a probar este sitio ni sistemas de terceros.",
+        "license": "El código del proyecto se distribuye bajo la",
+        "thirdParties": "Los materiales de terceros conservan sus respectivas licencias y condiciones de uso."
     },
     "notFound": {
         "code": "404",

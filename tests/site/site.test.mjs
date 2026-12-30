@@ -54,14 +54,53 @@ test('Accesibilidad básica y referencias internas de cada página', async t => 
   }
 });
 
+test('El pie enlaza la información legal sin JavaScript en todas las páginas', () => {
+  const legal = pages.get('legal/index.html');
+  assert.ok(legal);
+  assert.match(legal.markup, /<main\b[^>]*>[\s\S]*?href="mailto:[^"]+"[\s\S]*?<\/main>/);
+  for (const [file, { markup }] of pages) {
+    const footer = markup.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/g)?.at(-1);
+    for (const href of ['/legal/', '/legal/#cookies', '/legal/#terms']) {
+      assert.ok(footer?.includes(`href="${href}"`), file + ' → ' + href);
+    }
+  }
+});
+
+test('Inicio y robots anuncian los recursos de rastreo del sitio', async () => {
+  const { markup } = pages.get('index.html');
+  const index = new URL('/sitemap-index.xml', site);
+  const feed = new URL('/rss.xml', site);
+  const links = markup.match(/<link\b[^>]*>/g) ?? [];
+  assert.ok(links.some(tag => tag.includes('rel="sitemap"') && tag.includes('href="/sitemap-index.xml"')));
+  assert.ok(links.some(tag => tag.includes('rel="alternate"') && tag.includes('type="application/rss+xml"')
+    && tag.includes('href="' + feed.href + '"')));
+  const robots = await read('robots.txt');
+  assert.deepEqual(robots.match(/^Sitemap: .+$/gm), ['Sitemap: ' + index.href]);
+});
+
+test('El índice del sitemap referencia todos los mapas generados', async () => {
+  const index = await read('sitemap-index.xml');
+  assert.match(index, /<sitemapindex\b/);
+  const maps = [...files].filter(file => /^sitemap-\d+\.xml$/.test(file));
+  assert.ok(maps.length);
+  const locations = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(locations.sort(), maps.map(file => new URL(file, site).href).sort());
+});
+
 test('El mapa, el RSS y las rutas de artículos coinciden', async () => {
   assert.ok(articles.length);
   const sitemap = (await Promise.all([...files].filter(file => /^sitemap-\d+\.xml$/.test(file)).map(read))).join('');
   const feed = await read('rss.xml');
-  const articlePaths = matches => [...matches].map(m => new URL(m[1]).pathname.replace(/\/?$/, '/'))
+  assert.match(feed, /<rss\b/);
+  const articlePaths = matches => [...matches].map(([, href]) => {
+    const url = new URL(href);
+    assert.equal(url.origin, site.origin, href);
+    return url.pathname.replace(/\/?$/, '/');
+  })
     .filter(path => /^\/blog\/[^/]+\/$/.test(path)).sort();
-  assert.deepEqual(articlePaths(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)), articles.sort());
-  assert.deepEqual(articlePaths(feed.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>/g)), articles);
+  const expected = articles.toSorted();
+  assert.deepEqual(articlePaths(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)), expected);
+  assert.deepEqual(articlePaths(feed.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>/g)), expected);
   assert.match(pages.get('404.html').markup, /name="robots" content="noindex"/);
 });
 

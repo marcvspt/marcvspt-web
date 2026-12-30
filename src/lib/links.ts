@@ -21,12 +21,21 @@ export function getArticleShareLinks(url: string, title: string) {
     ] as const;
 }
 
+export const CONTACT_EMAIL = 'marcvspt@gmail.com';
+
+export const CLOUDFLARE_COOKIES = 'https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/';
+export const PRIVACY_RESOURCES: LinkItem[] = [
+    { id: 'cloudflare', label: TEXTS_GENERAL.legal.cloudflare, href: 'https://www.cloudflare.com/cloudflare-customer-dpa/' },
+    { id: 'netlify', label: TEXTS_GENERAL.legal.netlify, href: 'https://www.netlify.com/pdf/netlify-dpa.pdf/' },
+    { id: 'google', label: TEXTS_GENERAL.legal.google, href: 'https://policies.google.com/privacy/frameworks?hl=es' },
+];
+
 export const SOCIAL_DATA: SocialLinkItem[] = [
     { id: 'linkedin', label: TEXTS_GENERAL.social.linkedin.name, href: 'https://www.linkedin.com/in/marcopat01/' },
     { id: 'github', label: TEXTS_GENERAL.social.github.name, href: 'https://github.com/marcvspt' },
     { id: 'hackthebox', label: TEXTS_GENERAL.social.hackthebox.name, href: 'https://app.hackthebox.com/profile/935643' },
     { id: 'twitter', label: TEXTS_GENERAL.social.twitter.name, href: 'https://x.com/marcvspt' },
-    { id: 'contact', label: TEXTS_GENERAL.social.contact.name, href: 'mailto:marcvspt@gmail.com' },
+    { id: 'contact', label: TEXTS_GENERAL.social.contact.name, href: `mailto:${CONTACT_EMAIL}` },
 ];
 
 const RESOURCE_URLS = {
