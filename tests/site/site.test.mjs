@@ -17,6 +17,10 @@ for (const file of files) {
   if (/^blog\/[^/]+\/index\.html$/.test(file)) articles.push('/' + file.slice(0, -10));
 }
 
+test('La canónica de inicio usa SITE_URL cuando se configura', { skip: !process.env.SITE_URL?.trim() }, () => {
+  assert.equal(site.href, new URL(process.env.SITE_URL).href);
+});
+
 test('Accesibilidad básica y referencias internas de cada página', async t => {
   assert.ok(pages.has('404.html'));
   for (const [file, { markup, ids }] of pages) {
