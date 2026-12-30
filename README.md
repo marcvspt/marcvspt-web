@@ -286,7 +286,9 @@ Publicar o actualizar contenido requiere generar y desplegar de nuevo el sitio.
 ### Datos y dominio
 
 - En `TEXTS_GENERAL.pages`, usa `label` para el menú y `title` para el título descriptivo de la página. En `src/lib/profile.ts`, el orden de `PROFESSIONAL_EXPERIENCE` determina el orden de la trayectoria en la página personal.
-- Cambia el dominio únicamente en la propiedad `site` de `astro.config.mjs`. Las canónicas usan `Astro.site`, y los endpoints de RSS y robots obtienen el dominio del contexto de Astro. Mantén esta propiedad configurada para generar también el sitemap; `SITE_DATA` contiene el nombre y la descripción, sin duplicar el dominio.
+- En Netlify, conserva `NODE_ENV` y añade `SITE_URL=https://www.marcvspt.tech/` en el ámbito **Builds** de producción, con **Contains secret** desmarcado para `SITE_URL`. Vuelve a desplegar para aplicar el cambio.
+- `astro.config.mjs` lee `SITE_URL` del entorno del proceso y valida que sea un origen HTTP o HTTPS sin ruta, credenciales, consulta ni fragmento. Si se omite, usa `https://www.marcvspt.tech/`. La propiedad `site` resultante alimenta las canónicas, Open Graph, los enlaces para compartir, el RSS, robots y el sitemap.
+- En desarrollo, `pnpm run dev` precarga `.env` con `NODE_ENV=development`. Para producción local, `pnpm run build` y `pnpm run test:site` precargan `.env.production` si existe. Define allí `NODE_ENV=production` y `SITE_URL=https://www.marcvspt.tech/`. Las variables de la terminal tienen prioridad. Ambos archivos locales quedan fuera de Git.
 - `src/lib/blog/content.ts` centraliza el filtro de borradores y fechas futuras, el orden por fecha de publicación y los datos de tarjetas. `src/lib/blog/presentation.ts` construye URL y formatea fechas y tiempos de lectura; las fechas visibles se muestran en español de México usando UTC. El catálogo ordena y calcula promedios directamente desde `readTimeMinutes`, sin extraer números de textos.
 
 ### Imports, estilos y navegación
