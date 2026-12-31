@@ -15,6 +15,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - run: touch .env.ci .env.test .env.production
       - run: pnpm run ci
       # Reactivar cuando astro check sea compatible con TypeScript 7.
       # - run: pnpm run check

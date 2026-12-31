@@ -1,15 +1,13 @@
+import { pageSignal } from '@/lib/ui/page-signal.ts';
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
 
 const labels = TEXTS_GENERAL.post;
-let controller: AbortController | undefined;
 
 function initializeArticle() {
-    controller?.abort();
     const article = document.querySelector<HTMLElement>('[data-reader]');
     const body = article?.querySelector<HTMLElement>('[data-body]');
     if (!article || !body) return;
-    controller = new AbortController();
-    const { signal } = controller;
+    const signal = pageSignal();
 
     const dialog = document.querySelector<HTMLDialogElement>('[data-viewer]');
     const expanded = dialog?.querySelector<HTMLElement>('[data-expanded]');
@@ -191,5 +189,4 @@ function initializeArticle() {
     }
 }
 
-document.addEventListener('astro:page-load', initializeArticle);
-document.addEventListener('astro:before-swap', () => controller?.abort());
+initializeArticle();

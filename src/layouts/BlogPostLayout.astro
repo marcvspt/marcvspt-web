@@ -251,7 +251,7 @@ const shareLinks = status === 'published' ? getArticleShareLinks(canonical, soci
               <details class="mb-7 rounded-lg border border-slate-600 px-4 wrap-anywhere 2xl:hidden">
                 <summary id="article-contents" class="cursor-pointer py-3 font-semibold">{TEXTS_GENERAL.post.contents}</summary>
                 <ol class="mb-4 list-decimal pl-6 text-blue-200">
-                  {sections.map(({ slug, text }) => <li><a class="block min-h-11 py-2 hover:underline" href={`#${slug}`} data-astro-reload>{text}</a></li>)}
+                  {sections.map(({ slug, text }) => <li><a class="block min-h-11 py-2 hover:underline" href={`#${slug}`}>{text}</a></li>)}
                 </ol>
               </details>
             )}
@@ -261,7 +261,7 @@ const shareLinks = status === 'published' ? getArticleShareLinks(canonical, soci
                   <p class="mb-2 font-semibold text-white">{TEXTS_GENERAL.post.contents}</p>
                   <ol>
                     {sections.map(({ slug, text }) => (
-                      <li><a class="block wrap-anywhere rounded-md px-2 py-2 text-blue-200 hover:underline focus-visible:-outline-offset-2 aria-[current=location]:bg-blue-950 aria-[current=location]:font-semibold aria-[current=location]:text-white" href={`#${slug}`} data-astro-reload>{text}</a></li>
+                      <li><a class="block wrap-anywhere rounded-md px-2 py-2 text-blue-200 hover:underline focus-visible:-outline-offset-2 aria-[current=location]:bg-blue-950 aria-[current=location]:font-semibold aria-[current=location]:text-white" href={`#${slug}`}>{text}</a></li>
                     ))}
                   </ol>
                 </nav>
@@ -273,7 +273,7 @@ const shareLinks = status === 'published' ? getArticleShareLinks(canonical, soci
             </div>
 
             {sections.length >= 3 && (
-              <a class="mt-6 inline-flex min-h-11 items-center gap-2 text-base text-blue-200 underline underline-offset-4 2xl:hidden" href="#article-contents" data-astro-reload>
+              <a class="mt-6 inline-flex min-h-11 items-center gap-2 text-base text-blue-200 underline underline-offset-4 2xl:hidden" href="#article-contents">
                 <span aria-hidden="true">↑</span>{TEXTS_GENERAL.post.backToContents}
               </a>
             )}

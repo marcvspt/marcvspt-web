@@ -10,3 +10,8 @@ export const SITE_PAGES = {
 } satisfies Record<'Home' | 'Blog' | 'About' | 'Legal', SitePage>;
 
 export const MAIN_NAVIGATION: LinkItem[] = [SITE_PAGES.Home, SITE_PAGES.Blog, SITE_PAGES.About];
+
+const legalIds = ['terms', 'privacy', 'cookies'] as const;
+export const LEGAL_LINKS = legalIds.map(id => ({
+    id, label: TEXTS_GENERAL.legal[id], href: SITE_PAGES.Legal.href + '#' + id,
+}));

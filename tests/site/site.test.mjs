@@ -54,16 +54,92 @@ test('Accesibilidad básica y referencias internas de cada página', async t => 
   }
 });
 
-test('El pie enlaza la información legal sin JavaScript en todas las páginas', () => {
-  const legal = pages.get('legal/index.html');
-  assert.ok(legal);
-  assert.match(legal.markup, /<main\b[^>]*>[\s\S]*?href="mailto:[^"]+"[\s\S]*?<\/main>/);
+const legalSections = [
+  ['terms', 'Términos y condiciones', ['Objeto y alcance', 'Condiciones de uso',
+    'Contenidos y propiedad intelectual', 'Disponibilidad y responsabilidad', 'Cambios y contacto']],
+  ['privacy', 'Aviso de privacidad', ['Responsable y contacto', 'Datos, finalidades y bases jurídicas',
+    'Destinatarios y transferencias', 'Conservación', 'Derechos y reclamaciones', 'Decisiones automatizadas']],
+  ['cookies', 'Cookies y almacenamiento local', ['Qué utilizamos', 'Inventario', 'Cómo gestionar tus preferencias']],
+];
+
+function checkLegalLinks(nav, file) {
+  assert.ok(nav, file);
+  const links = [...nav.matchAll(/<a\b[^>]* href="([^"]+)"[^>]*>([^<]*)<\/a>/g)];
+  assert.deepEqual(links.map(([, href, label]) => [href, label.trim()]),
+    legalSections.map(([id, label]) => ['/legal/#' + id, label]), file);
+}
+
+test('El pie de cada ruta conserva la página completa y los tres enlaces directos', () => {
+  assert.ok(pages.has('about/index.html') && pages.has('blog/index.html') && articles.length);
   for (const [file, { markup }] of pages) {
     const footer = markup.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/g)?.at(-1);
-    for (const href of ['/legal/', '/legal/#cookies', '/legal/#terms']) {
-      assert.ok(footer?.includes(`href="${href}"`), file + ' → ' + href);
-    }
+    assert.ok(footer?.includes('href="/legal/"'), file);
+    checkLegalLinks(footer.match(/<nav\b[^>]*aria-label="Información legal"[^>]*>[\s\S]*?<\/nav>/)?.[0], file);
+    assert.match(footer, /href="\/legal\/#privacy"[\s\S]*?href="mailto:/, file);
   }
+  assert.match(pages.get('blog/index.html').markup,
+    /id="search-privacy"[^>]*>[\s\S]*?href="\/legal\/#privacy"[\s\S]*?<input[^>]*aria-describedby="search-privacy"/);
+  assert.match(pages.get('about/index.html').markup, /<main\b[^>]*>[\s\S]*?href="\/legal\/#privacy"[\s\S]*?href="mailto:[^"]+"[\s\S]*?<\/main>/);
+});
+
+test('El aviso en español tiene índice, jerarquía y destinos enfocables sin JavaScript', () => {
+  const { markup } = pages.get('legal/index.html');
+  assert.equal(markup.match(/<main\b/g)?.length, 1);
+  const main = markup.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+  assert.match(main, /<h1\b[^>]*>\s*Información legal\s*<\/h1>/);
+  assert.match(main, /<address\b[^>]*>[\s\S]*?href="mailto:[^"]+"[\s\S]*?<\/address>/);
+  checkLegalLinks(main.match(/<nav\b[^>]*id="legal-index"[^>]*tabindex="-1"[^>]*>[\s\S]*?<\/nav>/)?.[0], 'índice');
+  const headings = [...main.matchAll(/<h([23])\b([^>]*)>([^<]+)<\/h\1>/g)];
+  assert.deepEqual(headings.map(([, level, , title]) => [level, title.trim()]),
+    legalSections.flatMap(([, title, subtitles]) => [['2', title], ...subtitles.map(text => ['3', text])]));
+  assert.deepEqual(headings.filter(([, level]) => level === '2').map(([, , attributes]) => {
+    assert.match(attributes, /tabindex="-1"/);
+    return attributes.match(/\bid="([^"]+)"/)[1];
+  }), legalSections.map(([id]) => id));
+  assert.equal(main.match(/href="#legal-index"/g)?.length, legalSections.length);
+  assert.match(main, /<dl\b[^>]*>[\s\S]*?<dt>[^<]+<\/dt>\s*<dd>[^<]+<\/dd>/);
+  assert.doesNotMatch(main, /<form\b|<input\b/);
+});
+
+test('La página legal es indexable, coincide con WebPage y queda fuera del feed', async () => {
+  const { html, markup } = pages.get('legal/index.html');
+  const url = new URL('/legal/', site).href;
+  assert.ok(markup.includes('rel="canonical" href="' + url + '"'));
+  assert.ok(markup.includes('property="og:url" content="' + url + '"'));
+  assert.ok(markup.includes('rel="alternate" type="application/rss+xml"') && markup.includes('href="' + new URL('/rss.xml', site).href + '"'));
+  assert.doesNotMatch(markup, /noindex|hreflang=/i);
+  const [page] = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1])['@graph'];
+  assert.equal(page['@type'], 'WebPage');
+  assert.equal(page.url, url);
+  assert.equal(page.inLanguage, 'es');
+  const date = markup.match(/<time datetime="(\d{4}-\d{2}-\d{2})"/)[1];
+  assert.equal(page.dateModified, date);
+  assert.equal(new Date(date).toISOString().slice(0, 10), date);
+  const maps = await Promise.all([...files].filter(file => /^sitemap-\d+\.xml$/.test(file)).map(read));
+  assert.ok(maps.some(xml => xml.includes('<loc>' + url + '</loc>')));
+  assert.ok(!(await read('rss.xml')).includes('<link>' + url + '</link>'));
+  assert.match(await read('robots.txt'), /^Allow: \/$/m);
+});
+
+test('La salida estática evita recursos remotos automáticos y almacenamiento del router', async () => {
+  const storageAccess = /\b(?:localStorage|sessionStorage)\s*(?:\.\w+|\[)|document\.cookie\b|navigator\.sendBeacon\b/;
+  for (const [file, { html }] of pages) {
+    const tags = html.replace(/<!--[\s\S]*?-->/g, '');
+    for (const [, code] of tags.matchAll(/<script\b(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/gi)) {
+      assert.doesNotMatch(code, storageAccess, file);
+    }
+    assert.match(tags, /name="referrer" content="no-referrer"/, file);
+    assert.doesNotMatch(tags, /astro-view-transitions-enabled|<iframe\b|<embed\b|<object\b/i, file);
+    assert.doesNotMatch(tags, /<(?:img|script|source|video|audio|track|image)\b[^>]*\s(?:src|srcset|poster|href)="(?:[^"]*,\s*)?(?:https?:)?\/\/[a-z0-9]/i, file);
+    assert.doesNotMatch(tags, /<link\b(?=[^>]*rel="(?:preload|modulepreload|prefetch|preconnect|dns-prefetch|stylesheet|icon)")(?=[^>]*href="(?:https?:)?\/\/)/i, file);
+  }
+  for (const file of files) {
+    if (!file.startsWith('_astro/') || !file.endsWith('.js')) continue;
+    assert.doesNotMatch(await read(file), storageAccess, file);
+  }
+  const headers = await read('_headers');
+  assert.match(headers, /Content-Security-Policy: .*connect-src 'none'/);
+  assert.match(headers, /\/legal\/\*\s+Cache-Control: [^\n]*no-transform/);
 });
 
 test('Inicio y robots anuncian los recursos de rastreo del sitio', async () => {

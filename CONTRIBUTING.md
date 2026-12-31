@@ -20,9 +20,9 @@ Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los co
 - Mantén la generación estática de Astro y la compatibilidad con el adaptador Netlify configurado. El contenido se publica al generar y desplegar de nuevo el sitio.
 - Reutiliza `src/lib/blog/content.ts` para seleccionar publicados y ordenar fechas; `src/lib/blog/presentation.ts` para construir URL y formatear fechas y lectura. Los tipos derivan de la colección en `src/lib/types/blog.ts`. El dominio se define en `site` de `astro.config.mjs`; evita duplicarlo en los datos del sitio.
 - Centraliza textos ajenos al Markdown en `TEXTS_GENERAL` de `src/lib/texts.ts`. Configuración e idioma en `src/lib/site.ts`, navegación en `src/lib/navigation.ts`, enlaces en `src/lib/links.ts` y perfil en `src/lib/profile.ts`. Los enlaces usan `id`, `label`, `href`, y los metadatos `title`, `description`. Usa alias con extensión real explícita, layouts y componentes compartidos, Tailwind CSS 4 y Typography para los artículos.
-- Conserva las interacciones durante la navegación con `ClientRouter`: inicializa los listeners de página en `astro:page-load` y límpialos antes del reemplazo.
+- Inicializa las interacciones en cada documento y usa `pageSignal()` para conservar los listeners al volver desde la caché y limpiarlos al descartar la página.
 
-Si un auxiliar necesita un archivo de entorno, fija su ruta en el script de `package.json`. Distingue destinos con sufijos solo cuando se usen. Mantén la invocación pública `pnpm run <script>` con sus argumentos funcionales y conserva los comandos de Astro.
+Inicia cada script personalizado de `package.json` con `node --env-file=<ruta>` y prepara los [archivos de entorno](README.md#variables-de-entorno) en local y en los trabajos de GitHub Actions que los usen. Mantén la invocación pública `pnpm run <script>` con sus argumentos funcionales y conserva los comandos de Astro.
 
 ### Contribuir al blog
 
@@ -44,10 +44,18 @@ Para código, configuración o contenido publicado, sigue la [verificación del 
 | Contenido | Revisar frontmatter, Markdown, enlaces, fechas UTC, portada y destacados | El resumen `[blog]` coincide con el estado previsto. Los inéditos solo aparecen en la vista editorial |
 | Imágenes | Comparar variantes por ancho, miniatura, portada móvil, textos alternativos, JPEG social y destinos históricos | Recortes legibles, tamaños y rutas correctos. Los destinos de `_redirects` existen en `dist/` |
 | Buscador y catálogo | Combinar categoría, etiquetas ocultas tras `+N`, orden, lista y cuadrícula. Volver desde un artículo | Recuento filtrado correcto y estado recuperado desde la URL |
-| Navegación e interfaz | Recorrer inicio, perfil, catálogo y artículo con teclado. Probar menú móvil sin JavaScript y Escape con JavaScript | Capturas de las vistas afectadas, foco visible y cierre con retorno del foco tras navegar con `ClientRouter` |
+| Navegación e interfaz | Recorrer inicio, perfil, catálogo y artículo con teclado. Probar menú móvil sin JavaScript y Escape con JavaScript | Capturas de las vistas afectadas, foco visible y cierre con retorno del foco al navegar y volver con el historial |
 | SEO y rastreo | Comparar canónicas, Open Graph, JSON-LD, RSS, robots e índice del sitemap con sus XML | Las rutas públicas coinciden, los inéditos quedan fuera y la 404 conserva `noindex` |
 | Funciones de Netlify | Revisar el horario UTC y los [casos simulados](tests/unit/publish-scheduled.test.mjs) de configuración, red y HTTP | Sin secreto no hay solicitud. El POST rechaza redirecciones y los errores ocultan la URL. Indicar qué queda por validar en Netlify |
 | Scripts, CI y pruebas | Revisar patrones `*.test.mjs` y el orden de ejecución. Separar `pnpm run check` por la compatibilidad con TypeScript 7 | Cada archivo pertenece a una sola suite. Las unitarias funcionan sin `dist/` y las del sitio usan el build reciente |
+
+## Revisión legal y privacidad
+
+- [ ] Actualizar la [matriz de flujos](docs/legal.md) y la fecha editorial si cambia el aviso. Revisar permisos de imágenes, incrustaciones, scripts, registros, destinatarios, plazos y eliminación.
+- [ ] Ejecutar la secuencia del README. Revisar inicio, perfil, catálogo, categoría, artículo, 404 y página legal en el tema oscuro a 320 px y escritorio, con teclado, sin JS y con movimiento reducido. Comprobar foco bajo la cabecera, regreso al índice, correo legible, enlaces del pie y que no haya desplazamiento horizontal.
+- [ ] Volver desde un artículo con Atrás y Adelante. Probar menú, filtros, visor, índice y copia con datos ficticios, sin enviar mensajes ni compartir. Revisar canónica, RSS, robots, sitemap y destinos históricos.
+- [ ] Comparar red, cookies, historial y almacenamiento con perfil limpio, tras recarga y con almacenamiento bloqueado. Separar el resultado local de las cabeceras y cambios de proveedores en el borde. Evitar valores personales en evidencias.
+- [ ] Si aparece una finalidad opcional, comprobar bloqueo previo, rechazo, configuración granular, cierre, fallo de almacenamiento y retirada tras recarga. Mantener accesible el cambio de elección y borrar solo datos revocados bajo control del sitio.
 
 ## Documentación
 
