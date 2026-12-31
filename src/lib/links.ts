@@ -21,7 +21,14 @@ export function getArticleShareLinks(url: string, title: string) {
     ] as const;
 }
 
-export const CONTACT_EMAIL = 'marcvspt@gmail.com';
+const CONTACT_EMAIL = 'marcvspt@gmail.com';
+
+export const LEGAL_CONTACT = {
+    name: TEXTS_GENERAL.legal.controllerName,
+    email: CONTACT_EMAIL,
+    href: `mailto:${CONTACT_EMAIL}`,
+    reviewed: '2026-12-31',
+} as const;
 
 export const CLOUDFLARE_COOKIES = 'https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/';
 export const PRIVACY_RESOURCES: LinkItem[] = [
@@ -35,7 +42,7 @@ export const SOCIAL_DATA: SocialLinkItem[] = [
     { id: 'github', label: TEXTS_GENERAL.social.github.name, href: 'https://github.com/marcvspt' },
     { id: 'hackthebox', label: TEXTS_GENERAL.social.hackthebox.name, href: 'https://app.hackthebox.com/profile/935643' },
     { id: 'twitter', label: TEXTS_GENERAL.social.twitter.name, href: 'https://x.com/marcvspt' },
-    { id: 'contact', label: TEXTS_GENERAL.social.contact.name, href: `mailto:${CONTACT_EMAIL}` },
+    { id: 'contact', label: TEXTS_GENERAL.social.contact.name, href: LEGAL_CONTACT.href },
 ];
 
 const RESOURCE_URLS = {

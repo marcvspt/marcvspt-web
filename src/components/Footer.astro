@@ -8,6 +8,8 @@ const currentYear = new Date().getFullYear();
 import LinkedInIcon from "@/assets/linkedin.svg";
 import GitHubIcon from "@/assets/github.svg";
 import HackTheBoxIcon from "@/assets/hackthebox.svg";
+import LegalLinks from "@/components/LegalLinks.astro";
+import PrivacyNote from "@/components/PrivacyNote.astro";
 import MailIcon from "@/assets/email.svg";
 import XIcon from "@/assets/x.svg";
 ---
@@ -26,6 +28,7 @@ import XIcon from "@/assets/x.svg";
         <p class="mt-4 text-slate-400 max-w-md mx-auto md:mx-0">
           {SITE_DATA.description}
         </p>
+        <PrivacyNote kind="mailNotice" />
         <div class="flex items-center justify-center md:justify-start gap-1 mt-4 flex-wrap">
           {
             SOCIAL_DATA.map((social) => {
@@ -54,7 +57,7 @@ import XIcon from "@/assets/x.svg";
       <div>
         <h2 class="text-lg font-semibold text-white mb-4">{TEXTS_GENERAL.footer.quickLinks}</h2>
         <ul class="space-y-2">
-          <li><a href="/rss.xml" data-astro-reload class="text-blue-300 hover:underline">{TEXTS_GENERAL.blog.rss}</a></li>
+          <li><a href="/rss.xml" class="text-blue-300 hover:underline">{TEXTS_GENERAL.blog.rss}</a></li>
           {
             MAIN_NAVIGATION.map((page) => {
               return (
@@ -97,17 +100,10 @@ import XIcon from "@/assets/x.svg";
     </div>
 
     <div class="border-t border-slate-800 mt-12 pt-8 text-center">
-      <nav aria-label={SITE_PAGES.Legal.label} class="mb-4 flex flex-wrap justify-center gap-x-6 text-sm">
-        <a class="inline-flex min-h-11 items-center text-blue-300 underline-offset-4 hover:underline" href={SITE_PAGES.Legal.href}>
-          {TEXTS_GENERAL.legal.privacy}
-        </a>
-        <a class="inline-flex min-h-11 items-center text-blue-300 underline-offset-4 hover:underline" href={SITE_PAGES.Legal.href + '#cookies'}>
-          {TEXTS_GENERAL.legal.cookies}
-        </a>
-        <a class="inline-flex min-h-11 items-center text-blue-300 underline-offset-4 hover:underline" href={SITE_PAGES.Legal.href + '#terms'}>
-          {TEXTS_GENERAL.legal.terms}
-        </a>
-      </nav>
+      <a class="inline-flex min-h-11 items-center font-semibold text-white underline-offset-4 hover:underline" href={SITE_PAGES.Legal.href}>
+        {SITE_PAGES.Legal.label}
+      </a>
+      <LegalLinks />
       <p class="text-slate-400">
         © {currentYear}. {TEXTS_GENERAL.footer.licenseIntro} <a
           href={LICENSE_LINK.href}

@@ -1,3 +1,4 @@
+import { pageSignal } from '@/lib/ui/page-signal.ts';
 import { SITE_LOCALE } from '@/lib/site.ts';
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
 import { BLOG_SORT_OPTIONS, type BlogSortOption } from '@/lib/blog/sort.ts';
@@ -23,10 +24,8 @@ function normalizeSearch(value: string): string {
         .replace(/n\u0303|\p{M}/gu, (mark) => mark === 'n\u0303' ? 'ñ' : '')
         .trim();
 }
-let controller: AbortController | undefined;
 
 function initializeSearch() {
-    controller?.abort();
     const input = document.querySelector<HTMLInputElement>('#searchInput');
     const container = document.querySelector<HTMLElement>('#postsContainer');
     const sort = document.querySelector<HTMLDetailsElement>('#sortSelect');
@@ -51,8 +50,7 @@ function initializeSearch() {
         sort: BLOG_SORT_OPTIONS.find(({ value }) => value === params.get('sort')) ?? BLOG_SORT_OPTIONS[0],
         view: params.get('view') === 'list' ? 'list' : 'grid',
     };
-    controller = new AbortController();
-    const { signal } = controller;
+    const signal = pageSignal();
     const filters = Array.from(document.querySelectorAll<HTMLButtonElement>('.category-filter'));
     const posts: SearchPost[] = Array.from(container.querySelectorAll<HTMLElement>('.post-card')).map((element) => ({
         element,
@@ -207,5 +205,4 @@ function initializeSearch() {
     render({ reorder: state.sort !== BLOG_SORT_OPTIONS[0], announce: true });
 }
 
-document.addEventListener('astro:page-load', initializeSearch);
-document.addEventListener('astro:before-swap', () => controller?.abort());
+initializeSearch();

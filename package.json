@@ -1,6 +1,6 @@
 {
   "name": "marcvspt-web",
-  "version": "5.14.0",
+  "version": "5.15.0",
   "description": "Sitio personal y blog técnico de Marcvs Pt, dedicado a ciberseguridad, redes, Linux, análisis forense e infraestructura.",
   "license": "GPL-3.0-only",
   "type": "module",
@@ -13,10 +13,10 @@
     "build": "node --env-file-if-exists=.env.production ./node_modules/astro/bin/astro.mjs build",
     "preview": "astro preview --config astro.preview.config.mjs",
     "check": "astro check",
-    "test": "node --test \"tests/unit/**/*.test.mjs\"",
-    "test:site": "node --env-file-if-exists=.env.production --test \"tests/site/**/*.test.mjs\"",
-    "ci": "node ./scripts/ci/ci.mjs",
-    "security": "node ./scripts/ci/security.mjs",
+    "test": "node --env-file=.env.test --test \"tests/unit/**/*.test.mjs\"",
+    "test:site": "node --env-file=.env.production --test \"tests/site/**/*.test.mjs\"",
+    "ci": "node --env-file=.env.ci ./scripts/ci/ci.mjs",
+    "security": "node --env-file=.env.security ./scripts/ci/security.mjs",
     "astro": "astro"
   },
   "dependencies": {

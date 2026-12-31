@@ -58,7 +58,15 @@ Consulta [.env.example](.env.example). Las opciones están comentadas. Configura
 
 [Astro](astro.config.mjs) declara los campos de servidor con `envField` en `env.schema`. El blog los consume desde `astro:env/server`. La configuración resuelve `site` antes, desde el entorno del proceso. La función independiente usa `process.env`.
 
-Para simular producción localmente, puedes guardar `NODE_ENV=production` y `SITE_URL=https://marcvspt.example/` en `.env.production`. Tanto `build` como `test:site` cargan ese archivo opcional. Usa un origen HTTP o HTTPS sin ruta, credenciales, consulta ni fragmento. Si se omite, se usa [el dominio del sitio](https://www.marcvspt.tech/).
+Para simular producción localmente, puedes guardar `NODE_ENV=production` y `SITE_URL=https://marcvspt.example/` en `.env.production`. El archivo es opcional para `build` y obligatorio para `test:site`. Usa un origen HTTP o HTTPS sin ruta, credenciales, consulta ni fragmento. Si se omite `SITE_URL`, se usa [el dominio del sitio](https://www.marcvspt.tech/).
+
+Los scripts personalizados usan `node --env-file=<ruta>`. Node exige que el archivo exista, aunque esté vacío. `test` carga `.env.test`, `test:site` carga `.env.production`, `security` carga `.env.security` y `ci` carga `.env.ci` y requiere también los archivos de ambas suites. GitHub Actions prepara los archivos en cada trabajo. En PowerShell, desde la raíz, este bloque crea solo los que faltan.
+
+```powershell
+foreach ($file in '.env.test', '.env.production', '.env.ci', '.env.security') {
+  if (-not (Test-Path -LiteralPath $file)) { New-Item -ItemType File -Path $file }
+}
+```
 
 ### Vista local de borradores y artículos programados
 
@@ -87,7 +95,7 @@ Desde la raíz, usa los siguientes comandos. Las rutas de los archivos de entorn
 | `pnpm run build` | Generar la versión de producción | Actualiza `dist/` con el entorno de producción |
 | `pnpm run preview` | Servir el sitio estático localmente | Requiere un build previo. Usa [astro.preview.config.mjs](astro.preview.config.mjs) |
 | `pnpm run check` | Diagnosticar Astro y TypeScript | Requiere las dependencias de desarrollo. Compatibilidad pendiente con TypeScript 7 |
-| `pnpm run test` | Probar precarga, publicación, vista editorial y función diaria | Usa datos ficticios sin red, archivos de entorno ni `dist/` |
+| `pnpm run test` | Probar precarga, publicación, vista editorial, ciclo de página y función diaria | Requiere `.env.test` y usa datos ficticios sin red ni `dist/` |
 | `pnpm run test:site` | Revisar HTML, enlaces, accesibilidad básica, RSS, robots, sitemap, JSON-LD e imágenes sociales | Lee el build reciente y `public/_redirects` con el mismo entorno del build |
 | `pnpm run ci` | Reproducir la integración continua | Instala con el lockfile congelado, ejecuta las pruebas y regenera `dist/` |
 | `pnpm run security` | Revisar dependencias, código y secretos | Requiere Git, Docker en ejecución con contenedores Linux y acceso al registro de paquetes |
@@ -256,7 +264,7 @@ La fuente `font-sans` usa el subconjunto latino de Inter servido desde `public/f
 
 El logo completo está en `src/assets/marcvspt.svg` y el icono independiente en `src/assets/marcvspt-icon.svg`. `BaseLayout.astro` importa el icono con `?url&no-inline` para usarlo como favicon: el build genera un archivo SVG con una URL que cambia al modificar su contenido, evitando reutilizar un favicon anterior en caché. `public/favicon.svg` conserva una copia para la ruta antigua; el HTML nuevo utiliza el icono importado. Los cambios requieren un nuevo build y despliegue.
 
-El layout incluye `ClientRouter` y un enlace de teclado al contenido principal de cada página. El menú móvil se abre con `details` y `summary`. El cierre con Escape, el buscador y el botón para copiar enlaces de artículos se inicializan con `astro:page-load` y limpian sus eventos antes de reemplazar la página. El buscador consulta título, descripción, categoría y etiquetas sin exigir tildes. Los parámetros `category`, `q`, `sort`, `view` y `page` permiten compartir el estado del catálogo y recuperarlo al volver con el navegador. Con JavaScript se muestran lotes de 18 resultados. Sin JavaScript se ve el catálogo completo. Las categorías con tres o más artículos publicados tienen archivo estático en `/blog/category/<slug>/`. Las opciones de orden se definen en `src/lib/blog/sort.ts`.
+El layout usa navegación nativa, transiciones CSS si se admite movimiento y un enlace de teclado al contenido principal. El menú móvil se abre con `details` y `summary`. El cierre con Escape, el buscador y el botón para copiar enlaces de artículos se inicializan al cargar sus módulos. `pageSignal()` limpia eventos al descartar el documento y los conserva si vuelve desde la caché de navegación. Así se evita que `ClientRouter` guarde posiciones en `sessionStorage`. El buscador consulta título, descripción, categoría y etiquetas sin exigir tildes. Los parámetros `category`, `q`, `sort`, `view` y `page` permiten compartir el estado del catálogo y recuperarlo al volver con el navegador. Con JavaScript se muestran lotes de 18 resultados. Sin JavaScript se ve el catálogo completo. Las categorías con tres o más artículos publicados tienen archivo estático en `/blog/category/<slug>/`. Las opciones de orden se definen en `src/lib/blog/sort.ts`.
 
 ## API e integraciones
 
@@ -266,13 +274,19 @@ La [función programada](netlify/functions/publish-scheduled.mjs) termina sin ha
 
 ## Seguridad y privacidad
 
+La [página legal](src/pages/legal.astro) se genera en español en `/legal/`, con canónica propia y datos `WebPage`. El índice y todos los pies comparten [LegalLinks](src/components/LegalLinks.astro) y `LEGAL_LINKS` de [navigation.ts](src/lib/navigation.ts). Los enlaces son `/legal/#terms`, `/legal/#privacy` y `/legal/#cookies`. El pie conserva un enlace a la página completa. El nuevo fragmento de privacidad evita depender de la primera sección.
+
+Mantén los textos e inventario en `TEXTS_GENERAL.legal` y el contacto, revisión editorial y recursos oficiales en [links.ts](src/lib/links.ts). La fecha se actualiza al revisar el aviso y alimenta también el JSON-LD. El [aviso breve](src/components/PrivacyNote.astro) precede al buscador y al correo del perfil y del pie. El filtro modifica la URL, el correo se envía desde otra aplicación y el RSS no registra suscriptores. No hay un panel de preferencias ni variables nuevas.
+
+Antes de publicar, resuelve los [pendientes de titularidad, proveedores y medición](docs/legal.md). Netlify aplica en [public/_headers](public/_headers) restricciones de recursos y conexiones, supresión del referente y `no-transform` en rutas HTML para evitar inyecciones del proxy. La vista previa estática no reproduce estas cabeceras ni las reglas de Cloudflare. Verifica por separado el correo sin JavaScript, la ausencia de medición automática y las políticas de informes del navegador en el borde.
+
 Mantén `.env` y `.env.*` fuera de Git salvo el ejemplo comentado. Guarda el hook exclusivamente en Functions. Evita incluir credenciales en capturas, registros o contenido público. El filtro editorial controla qué páginas se generan. Los archivos de `public/` y los originales de la lista histórica se publican independientemente de `draft`.
 
 <a id="rss-sitemap-y-seo"></a>
 
 ## SEO y rastreo
 
-Antes de generar el sitemap, [blog-build.mjs](scripts/astro/blog-build.mjs) revisa el HTML de inicio, perfil y blog. Avisa si faltan títulos o descripciones, si se repiten entre páginas, si hay más o menos de un `h1` o si faltan la imagen social absoluta, la fecha del artículo o el atributo `alt`. También comprueba las rutas relativas que empiezan por `/blog/` y compara la canónica con la URL del JSON-LD y la última miga de pan de cada artículo. Estas comprobaciones locales no evalúan los enlaces externos, la calidad del texto alternativo ni la elegibilidad para resultados enriquecidos.
+Antes de generar el sitemap, [blog-build.mjs](scripts/astro/blog-build.mjs) revisa el HTML de inicio, perfil, información legal y blog. Avisa si faltan títulos o descripciones, si se repiten entre páginas, si hay más o menos de un `h1` o si faltan la imagen social absoluta, la fecha del artículo o el atributo `alt`. También comprueba las rutas relativas que empiezan por `/blog/` y compara la canónica con la URL del JSON-LD y la última miga de pan de cada artículo. Estas comprobaciones locales no evalúan los enlaces externos, la calidad del texto alternativo ni la elegibilidad para resultados enriquecidos.
 
 El sitemap toma `lastmod` de la fecha de actualización del artículo y, si no existe, de su fecha de publicación. Al cambiar sustancialmente el contenido, actualiza `updatedAt`. Las páginas generales no reciben una fecha artificial de compilación.
 
@@ -312,7 +326,7 @@ Incluso desde `localhost`, los botones apuntan al dominio público configurado e
 
 ### Pruebas locales
 
-Desde la raíz, ejecuta los comandos en este orden. Si falla un paso, corrígelo antes de continuar para evitar revisar una compilación anterior.
+Prepara los [archivos de entorno](#variables-de-entorno) y ejecuta los comandos desde la raíz en este orden. Si falla un paso, corrígelo antes de continuar para evitar revisar una compilación anterior.
 
 ```sh
 pnpm run test

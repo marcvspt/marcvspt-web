@@ -3,6 +3,7 @@ import { TEXTS_GENERAL } from "@/lib/texts.ts";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
 import Header from "@/components/Header.astro";
+import PrivacyNote from "@/components/PrivacyNote.astro";
 import Footer from "@/components/Footer.astro";
 import TimeLineCard from "@/components/TimeLineCard.astro";
 import CardWithIcon from "@/components/CardWithIcon.astro";
@@ -44,6 +45,7 @@ const contact = SOCIAL_DATA.find(({ id }) => id === 'contact');
               >{TEXTS_GENERAL.about.intro.highlight(years)}</strong
             > {TEXTS_GENERAL.about.intro.after}
           </p>
+          {contact && <PrivacyNote kind="mailNotice" />}
           {contact && <a class="mt-4 inline-flex min-h-11 items-center rounded-lg bg-blue-700 px-5 font-medium hover:bg-blue-600" href={contact.href}>{contact.label}</a>}
         </div>
       </div>

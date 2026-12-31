@@ -131,15 +131,13 @@ const resourceLinkClass =
 </header>
 
 <script>
-  let controller: AbortController | undefined;
+  import { pageSignal } from "@/lib/ui/page-signal.ts";
 
   function initializeMenu() {
-    controller?.abort();
     const menu = document.querySelector<HTMLDetailsElement>("#mobileMenu");
     const summary = menu?.querySelector<HTMLElement>(":scope > summary");
     if (!menu || !summary) return;
-    controller = new AbortController();
-    const { signal } = controller;
+    const signal = pageSignal();
     const supportMenus = Array.from(
       document.querySelectorAll<HTMLDetailsElement>("[data-support-menu]"),
     );
@@ -227,6 +225,5 @@ const resourceLinkClass =
       { signal },
     );
   }
-  document.addEventListener("astro:page-load", initializeMenu);
-  document.addEventListener("astro:before-swap", () => controller?.abort());
+  initializeMenu();
 </script>

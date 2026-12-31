@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
+      - run: touch .env.security
       - run: pnpm run security dependencies
 
   code:
@@ -30,6 +31,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
+      - run: touch .env.security
       - run: pnpm run security code
 
   secrets:
@@ -45,6 +47,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
+      - run: touch .env.security
       - run: pnpm run security secrets
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

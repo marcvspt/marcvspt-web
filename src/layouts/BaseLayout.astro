@@ -13,8 +13,7 @@ import { getImage } from 'astro:assets';
 import homeImage from '@/assets/social-home.svg';
 import blogImage from '@/assets/social-blog.svg';
 import aboutImage from '@/assets/social-about.svg';
-import { SOCIAL_DATA } from '@/lib/links.ts';
-import { ClientRouter } from "astro:transitions";
+import { LEGAL_CONTACT, SOCIAL_DATA } from '@/lib/links.ts';
 
 export interface Props {
   title: string;
@@ -100,6 +99,7 @@ const pageData = {
   "@type": isProfile ? "ProfilePage" : path === '/' ? "WebSite" : posts ? "CollectionPage" : "WebPage",
   name: path === '/' ? SITE_DATA.name : title,
   url: canonicalURL, description, inLanguage: SITE_LOCALE.html,
+  ...(path === SITE_PAGES.Legal.href ? { dateModified: LEGAL_CONTACT.reviewed } : {}),
   ...(isProfile ? { mainEntity: author } : { author }),
   ...(items?.length ? { mainEntity: {
     "@type": "ItemList",
@@ -118,6 +118,7 @@ const structuredData = !noindex && JSON.stringify({
 <html lang={SITE_LOCALE.html} class="scroll-pt-20 motion-safe:scroll-smooth">
   <head>
     <meta charset="UTF-8" />
+    <meta name="referrer" content="no-referrer" />
     <link rel="preload" href="/fonts/inter-latin-v20.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" sizes="any" href={faviconUrl} />
@@ -152,12 +153,10 @@ const structuredData = !noindex && JSON.stringify({
     <meta property="og:locale" content={SITE_LOCALE.openGraph} />
     {structuredData && <script is:inline type="application/ld+json" set:html={structuredData}></script>}
     <title>{pageTitle}</title>
-    <ClientRouter />
   </head>
   <body class="bg-slate-900 text-slate-100 font-sans antialiased">
     <a
       href="#main-content"
-      data-astro-reload
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-60 focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-white"
     >
       {TEXTS_GENERAL.site.skipToContent}
